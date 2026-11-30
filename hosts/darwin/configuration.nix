@@ -136,7 +136,7 @@
     };
     casks = [
       # "google-chrome"
-      # "orbstack"
+      "orbstack"
       "ghostty"
     ];
   };

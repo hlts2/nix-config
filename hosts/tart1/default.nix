@@ -69,9 +69,7 @@
       "docker"
     ];
     openssh.authorizedKeys.keys = [
-      # TODO: paste the macmini's public key, e.g. the output of
-      #   ssh-keygen -y -f ~/.ssh/id_ed25519
-      # "ssh-ed25519 AAAA... hlts2@macmini"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDDVAUKjXGKpyNSn0nZXPhYsx97OELAmyIvKBa5z2sd/ hlts2@macmini"
     ];
   };
 

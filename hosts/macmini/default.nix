@@ -161,7 +161,7 @@
         image = null;
         cpu = 4;
         memory = 8192;
-        diskSize = 20;
+        diskSize = 30;
         headless = true;
         autoStart = true;
       };

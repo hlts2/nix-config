@@ -10,7 +10,7 @@ containers (Docker).
 | Provisioning | `nix run .#install-tart-nixos` (`scripts/install-tart-nixos.sh`) |
 | Started by the host | `local.tart.vms.nixos` in `hosts/macmini/default.nix` (`modules/darwin/tart.nix`) |
 | Platform | `aarch64-linux` |
-| Disk | `/dev/vda` — GPT with a 1G ESP and an ext4 root, managed by disko |
+| Disk | `/dev/vda`, 30 GiB — GPT with a 1G ESP and an ext4 root, managed by disko |
 
 tart publishes no NixOS image, so the VM is cloned from a stock Linux image and
 nixos-anywhere then kexecs into the NixOS installer, partitions the disk with
@@ -19,15 +19,17 @@ to download, no installer console and no manual partitioning.
 
 ## Install
 
-On the macmini, with the public key from step 1 already present in
-`openssh.authorizedKeys.keys` of `hosts/tart-nixos/default.nix`:
+`SSH_KEY` is mandatory and has no default, so a general purpose key is never
+used by accident. Create a dedicated key for this VM, list its public half in
+`openssh.authorizedKeys.keys` of `hosts/tart-nixos/default.nix`, then install:
 
 ```bash
-# 1. the key the guest will trust (defaults to ~/.ssh/id_ed25519)
-ssh-keygen -y -f ~/.ssh/id_ed25519
+# 1. dedicated key for the guest
+ssh-keygen -t ed25519 -f ~/.ssh/id_tart -C "hlts2@macmini-tart"
+cat ~/.ssh/id_tart.pub          # -> hosts/tart-nixos/default.nix
 
 # 2. create, boot and install, end to end
-nix run .#install-tart-nixos
+SSH_KEY=~/.ssh/id_tart nix run .#install-tart-nixos
 ```
 
 The script is idempotent: an existing VM is reused instead of being recreated.
@@ -39,8 +41,8 @@ Everything can be overridden through the environment:
 | `FLAKE` | `.#tart-nixos` | configuration to install |
 | `SEED_IMAGE` | `ghcr.io/cirruslabs/ubuntu:latest` | image used only to get a kexec-capable Linux |
 | `SEED_USER` / `SEED_PASSWORD` | `admin` / `admin` | credentials of that seed image |
-| `CPU` / `MEMORY` / `DISK_SIZE` | `4` / `8192` / `100` | VM hardware (MiB and GiB) |
-| `SSH_KEY` | `~/.ssh/id_ed25519` | key used for root access during installation |
+| `CPU` / `MEMORY` / `DISK_SIZE` | `4` / `8192` / `30` | VM hardware (MiB and GiB), must match `local.tart.vms.nixos` |
+| `SSH_KEY` | **required** | private key used for root access during installation |
 
 What it does:
 
@@ -87,10 +89,10 @@ sudo nixos-rebuild switch --flake github:hlts2/nix-config#tart-nixos
 ## Notes
 
 - Start from scratch with `tart delete nixos` followed by
-  `nix run .#install-tart-nixos`.
+  `SSH_KEY=~/.ssh/id_tart nix run .#install-tart-nixos`.
 - The kexec image is unpacked into RAM. If the installation fails with
   "Failure unpacking initrd", retry with more memory:
-  `MEMORY=12288 nix run .#install-tart-nixos`.
+  `MEMORY=12288 SSH_KEY=~/.ssh/id_tart nix run .#install-tart-nixos`.
 - The NAT address changes between boots. For a stable address either set
   `local.tart.vms.nixos.net = "bridged"` and use a DHCP reservation, or install
   Tailscale in the guest.

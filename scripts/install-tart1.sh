@@ -98,6 +98,7 @@ nix run github:nix-community/nixos-anywhere -- \
   --build-on remote \
   --ssh-option StrictHostKeyChecking=no \
   --ssh-option UserKnownHostsFile=/dev/null \
+  --kexec-extra-flags "--kexec-syscall" \
   -i "$SSH_KEY" \
   "root@$ip"
 

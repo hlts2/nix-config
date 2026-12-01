@@ -160,7 +160,7 @@
   #     diskSize = 100;
   #   };
   local.tart = {
-    enable = true;
+    enable = false;
     vms = { };
   };
 

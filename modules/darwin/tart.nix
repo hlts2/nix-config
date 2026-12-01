@@ -138,6 +138,7 @@ let
     pkgs.writeShellScript "tart-${name}" ''
       set -euo pipefail
       export TART_HOME=${lib.escapeShellArg cfg.home}
+      mkdir -p "$TART_HOME" ${lib.escapeShellArg cfg.logDir}
 
       if [ ! -d "$TART_HOME/vms/${name}" ]; then
         ${
@@ -146,7 +147,7 @@ let
               echo "VM ${name} does not exist and no image is configured" >&2
               exit 1''
           else
-            ''${tart} clone ${lib.escapeShellArg vm.image} ${name}''
+            "${tart} clone ${lib.escapeShellArg vm.image} ${name}"
         }
       fi
 
@@ -210,8 +211,10 @@ in
     # TART_HOME for interactive shells so `tart list` matches the agents.
     environment.variables.TART_HOME = cfg.home;
 
-    system.activationScripts.postUserActivation.text = ''
-      mkdir -p ${lib.escapeShellArg cfg.home} ${lib.escapeShellArg cfg.logDir}
+    # Activation runs as root, so create the user-owned directories through the
+    # target user (`postUserActivation` was removed from nix-darwin).
+    system.activationScripts.postActivation.text = ''
+      /usr/bin/sudo -u ${lib.escapeShellArg cfg.user} /bin/mkdir -p ${lib.escapeShellArg cfg.home} ${lib.escapeShellArg cfg.logDir}
     '';
 
     launchd.user.agents = lib.mapAttrs' (

@@ -16,6 +16,11 @@
 
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     homebrew-core = {
       url = "github:homebrew/homebrew-core";
       flake = false;
@@ -30,6 +35,7 @@
   # reusable implementations live under ./modules/<platform>.
   outputs =
     {
+      self,
       nixpkgs,
       nix-darwin,
       ...
@@ -37,13 +43,21 @@
     let
       username = "hlts2";
       specialArgs = { inherit inputs username; };
+      darwinSystem = "aarch64-darwin";
+      darwinPkgs = nixpkgs.legacyPackages.${darwinSystem};
     in
     {
-      # NixOS (Linux). The platform comes from hosts/x1/hardware-configuration.nix.
+      # NixOS (Linux). The platform comes from each host.
       nixosConfigurations = {
         x1 = nixpkgs.lib.nixosSystem {
           inherit specialArgs;
           modules = [ ./hosts/x1 ];
+        };
+
+        # Guest running inside tart on macmini (see docs/tart-nixos.md).
+        tart-nixos = nixpkgs.lib.nixosSystem {
+          inherit specialArgs;
+          modules = [ ./hosts/tart-nixos ];
         };
       };
 
@@ -53,6 +67,22 @@
           inherit specialArgs;
           modules = [ ./hosts/macmini ];
         };
+      };
+
+      # One-shot provisioning of the tart guest: seed image -> kexec -> disko ->
+      # hosts/tart-nixos. See docs/tart-nixos.md.
+      packages.${darwinSystem}.install-tart-nixos = darwinPkgs.writeShellApplication {
+        name = "install-tart-nixos";
+        runtimeInputs = with darwinPkgs; [
+          openssh
+          sshpass
+        ];
+        text = builtins.readFile ./scripts/install-tart-nixos.sh;
+      };
+
+      apps.${darwinSystem}.install-tart-nixos = {
+        type = "app";
+        program = "${self.packages.${darwinSystem}.install-tart-nixos}/bin/install-tart-nixos";
       };
     };
 }

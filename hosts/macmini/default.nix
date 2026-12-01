@@ -149,17 +149,23 @@
     shell = pkgs.zsh;
   };
 
-  # Tart VMs (see modules/darwin/tart.nix). VM definitions go in
-  # `local.tart.vms`, e.g.
-  #   local.tart.vms.linux = {
-  #     image = "ghcr.io/cirruslabs/ubuntu:latest";
-  #     cpu = 4;
-  #     memory = 8192;
-  #     diskSize = 100;
-  #   };
+  # Tart VMs (see modules/darwin/tart.nix).
   local.tart = {
     enable = false;
-    vms = { };
+
+    vms = {
+      # NixOS guest for long-running containers; config lives in
+      # hosts/tart-nixos. There is no NixOS image to clone from, so the VM is
+      # provisioned once with `nix run .#install-tart-nixos` and only run here.
+      nixos = {
+        image = null;
+        cpu = 4;
+        memory = 8192;
+        diskSize = 20;
+        headless = true;
+        autoStart = true;
+      };
+    };
   };
 
   # Security

@@ -143,6 +143,10 @@
     "ghostty"
   ];
 
+  # tart is not in nixpkgs in a buildable state here, so it comes from the
+  # openai/tools tap (pinned in modules/darwin/homebrew.nix).
+  homebrew.brews = [ "openai/tools/tart" ];
+
   # User configuration
   users.users.${username} = {
     home = "/Users/${username}";
@@ -151,12 +155,15 @@
 
   # Tart VMs (see modules/darwin/tart.nix).
   local.tart = {
-    enable = false;
+    enable = true;
+
+    # The nixpkgs build of tart is broken on this host; use the Homebrew one.
+    package = null;
 
     vms = {
-      # NixOS guest for long-running containers; config lives in
-      # hosts/tart1. There is no NixOS image to clone from, so the VM is
-      # provisioned once with `nix run .#install-tart1` and only run here.
+      # NixOS guest for long-running containers; config lives in hosts/tart1.
+      # There is no NixOS image to clone from, so the VM is provisioned once
+      # with `nix run .#install-tart1`; until then the agent just waits.
       tart1 = {
         image = null;
         cpu = 4;

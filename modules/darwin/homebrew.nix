@@ -24,6 +24,7 @@
     taps = {
       "homebrew/homebrew-core" = inputs.homebrew-core;
       "homebrew/homebrew-cask" = inputs.homebrew-cask;
+      "openai/homebrew-tools" = inputs.homebrew-openai-tools;
     };
     mutableTaps = false;
     autoMigrate = true;

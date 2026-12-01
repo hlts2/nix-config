@@ -15,7 +15,9 @@
 
 let
   cfg = config.local.tart;
-  tart = lib.getExe' cfg.package "tart";
+  # A null package means "use whatever tart is on PATH" (e.g. a Homebrew
+  # install), which is useful while the nixpkgs build is broken.
+  tart = if cfg.package == null then "tart" else lib.getExe' cfg.package "tart";
 
   vmModule = {
     options = {
@@ -144,8 +146,11 @@ let
         ${
           if vm.image == null then
             ''
-              echo "VM ${name} does not exist and no image is configured" >&2
-              exit 1''
+              # Not provisioned yet. Wait quietly instead of failing in a loop:
+              # launchd restarts us, so the VM is picked up as soon as it exists.
+              echo "VM ${name} does not exist yet, waiting for provisioning"
+              sleep 30
+              exit 0''
           else
             "${tart} clone ${lib.escapeShellArg vm.image} ${name}"
         }
@@ -163,10 +168,14 @@ in
     enable = lib.mkEnableOption "tart virtual machines";
 
     package = lib.mkOption {
-      type = lib.types.package;
+      type = lib.types.nullOr lib.types.package;
       default = pkgs.tart;
       defaultText = lib.literalExpression "pkgs.tart";
-      description = "tart package to install and run VMs with.";
+      description = ''
+        tart package to install and run VMs with. Set to null to skip the
+        installation and use the `tart` found on PATH instead, for example a
+        Homebrew one.
+      '';
     };
 
     user = lib.mkOption {
@@ -206,7 +215,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = [ cfg.package ];
+    environment.systemPackages = lib.optional (cfg.package != null) cfg.package;
 
     # TART_HOME for interactive shells so `tart list` matches the agents.
     environment.variables.TART_HOME = cfg.home;
@@ -227,7 +236,10 @@ in
           ThrottleInterval = 30;
           StandardOutPath = "${cfg.logDir}/${name}.log";
           StandardErrorPath = "${cfg.logDir}/${name}.log";
-          EnvironmentVariables.TART_HOME = cfg.home;
+          EnvironmentVariables = {
+            TART_HOME = cfg.home;
+            PATH = "/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+          };
         };
       }
     ) autoStarted;

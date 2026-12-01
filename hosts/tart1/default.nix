@@ -20,9 +20,12 @@
   # Apple Silicon guest.
   nixpkgs.hostPlatform = "aarch64-linux";
 
-  # Virtualization.framework exposes UEFI + virtio devices.
+  # Virtualization.framework exposes UEFI + virtio devices. The system is
+  # installed from another VM, so EFI variables cannot be written: systemd-boot
+  # falls back to the removable path (\EFI\BOOT\BOOTAA64.EFI), which is what the
+  # firmware boots anyway.
   boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.efi.canTouchEfiVariables = false;
   boot.initrd.availableKernelModules = [
     "virtio_pci"
     "virtio_blk"

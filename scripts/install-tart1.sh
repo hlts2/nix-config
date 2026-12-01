@@ -1,110 +1,115 @@
-# Create and provision the tart NixOS guest on macmini, end to end.
+# Provision the tart NixOS guest on macmini, unattended.
 #
-# tart has no NixOS image, so a stock Linux image is used as a seed and
-# nixos-anywhere kexecs into the NixOS installer, partitions the disk with
-# disko and installs hosts/tart1. No ISO, no GUI, no manual steps.
+# Apple's Virtualization.framework never recovers from an in-guest kexec, so the
+# standard nixos-anywhere bootstrap hangs right after the jump, and tart exposes
+# only VZEFIBootLoader, so the host cannot hand a kernel to the guest either.
+# Booting the NixOS ISO would work but needs two lines typed in a VM window.
 #
-# SSH_KEY is mandatory and has no default: it selects the private key used for
-# root access during the installation, so a general purpose key is never picked
-# up by accident. Everything else is overridable too, e.g.
+# Instead a throwaway builder VM is started with the (still empty) disk of the
+# target VM attached as a second drive. Nix is installed in the builder, this
+# flake is copied over, and disko-install partitions and installs onto that
+# drive. Nothing has to be typed anywhere and the target VM is never booted
+# until it already contains NixOS.
 #
-#   SSH_KEY=~/.ssh/id_tart MEMORY=12288 ./scripts/install-tart1.sh
+#   DISK_SIZE=50 ./scripts/install-tart1.sh
 
 VM_NAME="${VM_NAME:-tart1}"
-FLAKE="${FLAKE:-.#tart1}"
-SEED_IMAGE="${SEED_IMAGE:-ghcr.io/cirruslabs/ubuntu:latest}"
-SEED_USER="${SEED_USER:-admin}"
-SEED_PASSWORD="${SEED_PASSWORD:-admin}"
+ATTR="${ATTR:-tart1}"
+BUILDER_NAME="${BUILDER_NAME:-${VM_NAME}-builder}"
+BUILDER_IMAGE="${BUILDER_IMAGE:-ghcr.io/cirruslabs/ubuntu:latest}"
+BUILDER_USER="${BUILDER_USER:-admin}"
+BUILDER_PASSWORD="${BUILDER_PASSWORD:-admin}"
+BUILDER_CPU="${BUILDER_CPU:-4}"
+BUILDER_MEMORY="${BUILDER_MEMORY:-8192}"
 CPU="${CPU:-4}"
 MEMORY="${MEMORY:-8192}"
 DISK_SIZE="${DISK_SIZE:-30}"
-SSH_KEY="${SSH_KEY:-}"
+FLAKE_DIR="${FLAKE_DIR:-$PWD}"
 export TART_HOME="${TART_HOME:-$HOME/.tart}"
 
-SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
+SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5)
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
-
-if ! command -v tart >/dev/null; then
-  echo "tart is not in PATH" >&2
+die() {
+  echo "$*" >&2
   exit 1
-fi
-
-if [[ -z "$SSH_KEY" ]]; then
-  cat >&2 <<'EOF'
-SSH_KEY is not set.
-
-Set it to the private key used to reach the guest during installation, e.g.
-
-    ssh-keygen -t ed25519 -f ~/.ssh/id_tart -C "hlts2@macmini-tart"
-    SSH_KEY=~/.ssh/id_tart nix run .#install-tart1
-
-The matching public key must also be listed in
-hosts/tart1/default.nix (openssh.authorizedKeys.keys).
-EOF
-  exit 1
-fi
-
-if [[ ! -f "$SSH_KEY" ]]; then
-  echo "missing private key: $SSH_KEY" >&2
-  exit 1
-fi
-
-if [[ ! -f "$SSH_KEY.pub" ]]; then
-  echo "missing public key: $SSH_KEY.pub" >&2
-  exit 1
-fi
-
-if [[ -d "$TART_HOME/vms/$VM_NAME" ]]; then
-  log "VM '$VM_NAME' already exists, reusing it"
-else
-  log "Cloning $SEED_IMAGE into '$VM_NAME'"
-  tart clone "$SEED_IMAGE" "$VM_NAME"
-  tart set "$VM_NAME" --cpu "$CPU" --memory "$MEMORY" --disk-size "$DISK_SIZE"
-fi
-
-log "Booting '$VM_NAME' headless"
-tart run "$VM_NAME" --no-graphics &
-run_pid=$!
-
-stop_vm() {
-  kill "$run_pid" 2>/dev/null || true
-  wait "$run_pid" 2>/dev/null || true
 }
-trap stop_vm EXIT
 
-log "Waiting for the guest to obtain an address"
-ip="$(tart ip "$VM_NAME" --wait 120)"
-log "Guest address: $ip"
+command -v tart >/dev/null || die "tart is not in PATH"
+[[ -f "$FLAKE_DIR/flake.nix" ]] || die "no flake.nix in $FLAKE_DIR (set FLAKE_DIR)"
 
-log "Waiting for SSH on the seed system"
+builder_ssh() {
+  sshpass -p "$BUILDER_PASSWORD" ssh "${SSH_OPTS[@]}" "$BUILDER_USER@$builder_ip" "$@"
+}
+
+# ---------------------------------------------------------------- target disk
+if [[ -d "$TART_HOME/vms/$VM_NAME" ]]; then
+  log "VM '$VM_NAME' already exists, reusing its disk"
+else
+  log "Creating empty VM '$VM_NAME' (${DISK_SIZE}G)"
+  tart create --linux "$VM_NAME" --disk-size "$DISK_SIZE"
+fi
+tart set "$VM_NAME" --cpu "$CPU" --memory "$MEMORY"
+
+target_disk="$TART_HOME/vms/$VM_NAME/disk.img"
+[[ -f "$target_disk" ]] || die "no disk image at $target_disk"
+
+# -------------------------------------------------------------------- builder
+log "Preparing builder VM '$BUILDER_NAME'"
+tart delete "$BUILDER_NAME" 2>/dev/null || true
+tart clone "$BUILDER_IMAGE" "$BUILDER_NAME"
+tart set "$BUILDER_NAME" --cpu "$BUILDER_CPU" --memory "$BUILDER_MEMORY"
+
+log "Booting the builder with $VM_NAME's disk attached"
+tart run "$BUILDER_NAME" --no-graphics --disk="$target_disk" &
+builder_pid=$!
+
+cleanup() {
+  kill "$builder_pid" 2>/dev/null || true
+  wait "$builder_pid" 2>/dev/null || true
+  tart stop "$BUILDER_NAME" 2>/dev/null || true
+  tart delete "$BUILDER_NAME" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+builder_ip="$(tart ip "$BUILDER_NAME" --wait 180)"
+log "Builder address: $builder_ip"
+
+log "Waiting for SSH"
+reachable=false
 for _ in $(seq 1 60); do
-  if sshpass -p "$SEED_PASSWORD" ssh "${SSH_OPTS[@]}" "$SEED_USER@$ip" true 2>/dev/null; then
+  if builder_ssh true 2>/dev/null; then
+    reachable=true
     break
   fi
   sleep 5
 done
+[[ $reachable == true ]] || die "the builder never became reachable at $builder_ip"
 
-log "Authorising root login with $SSH_KEY.pub"
-pubkey="$(cat "$SSH_KEY.pub")"
-sshpass -p "$SEED_PASSWORD" ssh "${SSH_OPTS[@]}" "$SEED_USER@$ip" \
-  "sudo install -d -m 700 /root/.ssh \
-   && echo '$pubkey' | sudo tee /root/.ssh/authorized_keys >/dev/null \
-   && sudo chmod 600 /root/.ssh/authorized_keys"
+builder_ssh "test -b /dev/vdb" || die "the target disk did not show up as /dev/vdb in the builder"
 
-log "Installing NixOS from $FLAKE (closure is built on the guest)"
-nix run github:nix-community/nixos-anywhere -- \
-  --flake "$FLAKE" \
-  --build-on remote \
-  --ssh-option StrictHostKeyChecking=no \
-  --ssh-option UserKnownHostsFile=/dev/null \
-  --kexec-extra-flags "--kexec-syscall" \
-  -i "$SSH_KEY" \
-  "root@$ip"
+# ------------------------------------------------------------------ provision
+log "Installing Nix in the builder"
+builder_ssh 'command -v nix >/dev/null 2>&1 || test -x /nix/var/nix/profiles/default/bin/nix || \
+  curl --proto "=https" --tlsv1.2 -sSfL https://install.determinate.systems/nix | \
+  sh -s -- install linux --no-confirm --init systemd'
 
-log "Installation finished, shutting the VM down"
-stop_vm
+log "Copying the flake to the builder"
+tar -C "$FLAKE_DIR" --exclude .git --exclude .direnv --exclude result -czf - . |
+  builder_ssh 'rm -rf ~/nix-config && mkdir -p ~/nix-config && tar -C ~/nix-config -xzf -'
+
+log "Running disko-install for .#$ATTR onto /dev/vdb (this takes a while)"
+builder_ssh "sudo bash -s" <<REMOTE
+set -euo pipefail
+export PATH=/nix/var/nix/profiles/default/bin:\$PATH
+nix --extra-experimental-features 'nix-command flakes' \
+  run github:nix-community/disko#disko-install -- \
+  --flake "path:/home/$BUILDER_USER/nix-config#$ATTR" \
+  --disk main /dev/vdb
+REMOTE
+
+log "Installation finished, discarding the builder"
+cleanup
 trap - EXIT
-tart stop "$VM_NAME" 2>/dev/null || true
 
-log "Done. Enable local.tart on macmini and run: darwin-rebuild switch --flake .#macmini"
+log "Done. '$VM_NAME' now contains NixOS and the LaunchAgent will boot it."

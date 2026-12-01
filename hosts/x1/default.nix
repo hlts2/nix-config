@@ -1,10 +1,12 @@
 { config, pkgs, ... }:
 
 {
-  imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
-    ];
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
+
+    ../../modules/nixos/home-manager.nix
+  ];
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;

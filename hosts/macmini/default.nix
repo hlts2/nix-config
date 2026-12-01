@@ -9,8 +9,13 @@
 
 {
   imports = [
+    ../../modules/darwin/home-manager.nix
+    ../../modules/darwin/homebrew.nix
     ../../modules/darwin/tart.nix
   ];
+
+  # Apple Silicon.
+  nixpkgs.hostPlatform = "aarch64-darwin";
 
   # Nix is managed by Determinate Systems installer, not nix-darwin.
   # Settings (experimental-features, gc, etc.) are configured via Determinate.
@@ -130,20 +135,13 @@
     stateVersion = 5;
   };
 
-  # Homebrew (for GUI apps and macOS-native tools not in nixpkgs)
-  homebrew = {
-    enable = true;
-    onActivation = {
-      autoUpdate = true;
-      cleanup = "zap";
-      upgrade = true;
-    };
-    casks = [
-      # "google-chrome"
-      "orbstack"
-      "ghostty"
-    ];
-  };
+  # GUI apps and macOS-native tools not in nixpkgs.
+  # Bootstrap/taps live in modules/darwin/homebrew.nix.
+  homebrew.casks = [
+    # "google-chrome"
+    "orbstack"
+    "ghostty"
+  ];
 
   # User configuration
   users.users.${username} = {

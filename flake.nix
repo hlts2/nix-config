@@ -26,79 +26,32 @@
     };
   };
 
+  # Wiring only: every host owns its settings under ./hosts/<name>, and the
+  # reusable implementations live under ./modules/<platform>.
   outputs =
     {
-      self,
       nixpkgs,
-      home-manager,
       nix-darwin,
       ...
     }@inputs:
     let
-      systems = {
-        linux = "x86_64-linux";
-        darwin = "aarch64-darwin"; # Apple Silicon (Intel: x86_64-darwin)
-      };
       username = "hlts2";
+      specialArgs = { inherit inputs username; };
     in
     {
-      # NixOS (Linux)
+      # NixOS (Linux). The platform comes from hosts/x1/hardware-configuration.nix.
       nixosConfigurations = {
         x1 = nixpkgs.lib.nixosSystem {
-          system = systems.linux;
-          specialArgs = { inherit inputs username; };
-          modules = [
-            ./hosts/x1/configuration.nix
-
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.users.${username} = import ./home;
-              home-manager.extraSpecialArgs = { inherit inputs username; };
-            }
-          ];
+          inherit specialArgs;
+          modules = [ ./hosts/x1 ];
         };
       };
 
-      # macOS (Darwin)
+      # macOS (Darwin). The platform comes from hosts/macmini/default.nix.
       darwinConfigurations = {
         macmini = nix-darwin.lib.darwinSystem {
-          system = systems.darwin;
-          specialArgs = { inherit inputs username; };
-          modules = [
-            ./hosts/macmini/configuration.nix
-
-            inputs.nix-homebrew.darwinModules.nix-homebrew
-            {
-              nix-homebrew = {
-                enable = true;
-                user = username;
-                taps = {
-                  "homebrew/homebrew-core" = inputs.homebrew-core;
-                  "homebrew/homebrew-cask" = inputs.homebrew-cask;
-                };
-                mutableTaps = false;
-                autoMigrate = true;
-              };
-            }
-            # Keep the Brewfile taps in sync so `brew bundle cleanup` never untaps Nix-managed taps
-            (
-              { config, ... }:
-              {
-                homebrew.taps = builtins.attrNames config.nix-homebrew.taps;
-              }
-            )
-
-            home-manager.darwinModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-              home-manager.users.${username} = import ./home;
-              home-manager.extraSpecialArgs = { inherit inputs username; };
-            }
-          ];
+          inherit specialArgs;
+          modules = [ ./hosts/macmini ];
         };
       };
     };

@@ -110,7 +110,7 @@ flake="path:/home/$BUILDER_USER/nix-config#$ATTR"
 nix --extra-experimental-features 'nix-command flakes' \
   run github:nix-community/disko -- \
   --mode destroy,format,mount --yes-wipe-all-disks \
-  --flake "\$flake" --disk main /dev/vdb
+  --flake "\$flake" --argstr device /dev/vdb
 
 nix --extra-experimental-features 'nix-command flakes' \
   shell nixpkgs#nixos-install-tools -c \

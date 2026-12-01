@@ -1,8 +1,17 @@
-# Declarative disk layout for the tart VM (virtio disk = /dev/vda).
-# Applied by disko during `nixos-anywhere` / `disko-install`.
+# Declarative disk layout for the tart VM.
+#
+# Inside the guest the disk is /dev/vda, but provisioning runs from a builder VM
+# where it is attached as a second drive. The device is therefore a parameter:
+# the flake exposes this file as `diskoConfigurations.tart1`, so provisioning can
+# run `disko --flake .#tart1 --argstr device /dev/vdb`.
+{
+  device ? "/dev/vda",
+  ...
+}:
+
 {
   disko.devices.disk.main = {
-    device = "/dev/vda";
+    inherit device;
     type = "disk";
     content = {
       type = "gpt";

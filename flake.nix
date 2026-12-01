@@ -61,6 +61,11 @@
         };
       };
 
+      # Same layout as hosts/tart1/disk.nix, but with the device overridable so
+      # provisioning can target the disk as seen from the builder VM:
+      #   disko --flake .#tart1 --argstr device /dev/vdb
+      diskoConfigurations.tart1 = import ./hosts/tart1/disk.nix;
+
       # macOS (Darwin). The platform comes from hosts/macmini/default.nix.
       darwinConfigurations = {
         macmini = nix-darwin.lib.darwinSystem {

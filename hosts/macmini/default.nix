@@ -30,7 +30,7 @@
     restartAfterPowerFailure = true;
     sleep = {
       computer = "never";
-      display = 10;
+      display = 30;
       harddisk = "never";
     };
   };

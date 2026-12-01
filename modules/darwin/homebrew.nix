@@ -24,18 +24,9 @@
     taps = {
       "homebrew/homebrew-core" = inputs.homebrew-core;
       "homebrew/homebrew-cask" = inputs.homebrew-cask;
-      "openai/homebrew-tools" = inputs.homebrew-openai-tools;
     };
     mutableTaps = false;
     autoMigrate = true;
-
-    # Homebrew refuses to load formulae from third-party taps until they are
-    # trusted. tart pulls in softnet, so both have to be listed.
-    # <https://docs.brew.sh/Tap-Trust>
-    trust.formulae = [
-      "openai/tools/tart"
-      "openai/tools/softnet"
-    ];
   };
 
   homebrew = {

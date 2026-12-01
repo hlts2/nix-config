@@ -91,9 +91,6 @@ the removable path (`\EFI\BOOT\BOOTAA64.EFI`), which the firmware boots anyway.
 
 ## Notes
 
-- tart itself comes from the `openai/tools` Homebrew tap (pinned in
-  `modules/darwin/homebrew.nix`) because the nixpkgs build does not work here;
-  `local.tart.package = null` tells the module to use the one on `PATH`.
 - Until the VM is provisioned the LaunchAgent logs
   `VM tart1 does not exist yet, waiting for provisioning` every 30s and does
   nothing else.

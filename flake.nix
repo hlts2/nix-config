@@ -29,11 +29,6 @@
       url = "github:homebrew/homebrew-cask";
       flake = false;
     };
-    # tart and friends live here (migrated out of cirruslabs/homebrew-cli)
-    homebrew-openai-tools = {
-      url = "github:openai/homebrew-tools";
-      flake = false;
-    };
   };
 
   # Wiring only: every host owns its settings under ./hosts/<name>, and the

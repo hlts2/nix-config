@@ -143,9 +143,6 @@
     "ghostty"
   ];
 
-  # tart is not in nixpkgs in a buildable state here, so it comes from the
-  # openai/tools tap (pinned in modules/darwin/homebrew.nix).
-  homebrew.brews = [ "openai/tools/tart" ];
 
   # User configuration
   users.users.${username} = {
@@ -156,9 +153,6 @@
   # Tart VMs (see modules/darwin/tart.nix).
   local.tart = {
     enable = true;
-
-    # The nixpkgs build of tart is broken on this host; use the Homebrew one.
-    package = null;
 
     vms = {
       # NixOS guest for long-running containers; config lives in hosts/tart1.
@@ -182,6 +176,8 @@
     pkg:
     builtins.elem (lib.getName pkg) [
       "1password-cli"
+      # Functional Source License; the package is just the upstream binary.
+      "tart"
     ];
   programs._1password.enable = true;
 }

@@ -2,16 +2,16 @@
 #
 # tart has no NixOS image, so a stock Linux image is used as a seed and
 # nixos-anywhere kexecs into the NixOS installer, partitions the disk with
-# disko and installs hosts/tart-nixos. No ISO, no GUI, no manual steps.
+# disko and installs hosts/tart1. No ISO, no GUI, no manual steps.
 #
 # SSH_KEY is mandatory and has no default: it selects the private key used for
 # root access during the installation, so a general purpose key is never picked
 # up by accident. Everything else is overridable too, e.g.
 #
-#   SSH_KEY=~/.ssh/id_tart MEMORY=12288 ./scripts/install-tart-nixos.sh
+#   SSH_KEY=~/.ssh/id_tart MEMORY=12288 ./scripts/install-tart1.sh
 
-VM_NAME="${VM_NAME:-nixos}"
-FLAKE="${FLAKE:-.#tart-nixos}"
+VM_NAME="${VM_NAME:-tart1}"
+FLAKE="${FLAKE:-.#tart1}"
 SEED_IMAGE="${SEED_IMAGE:-ghcr.io/cirruslabs/ubuntu:latest}"
 SEED_USER="${SEED_USER:-admin}"
 SEED_PASSWORD="${SEED_PASSWORD:-admin}"
@@ -37,10 +37,10 @@ SSH_KEY is not set.
 Set it to the private key used to reach the guest during installation, e.g.
 
     ssh-keygen -t ed25519 -f ~/.ssh/id_tart -C "hlts2@macmini-tart"
-    SSH_KEY=~/.ssh/id_tart nix run .#install-tart-nixos
+    SSH_KEY=~/.ssh/id_tart nix run .#install-tart1
 
 The matching public key must also be listed in
-hosts/tart-nixos/default.nix (openssh.authorizedKeys.keys).
+hosts/tart1/default.nix (openssh.authorizedKeys.keys).
 EOF
   exit 1
 fi

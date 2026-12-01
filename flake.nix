@@ -54,10 +54,10 @@
           modules = [ ./hosts/x1 ];
         };
 
-        # Guest running inside tart on macmini (see docs/tart-nixos.md).
-        tart-nixos = nixpkgs.lib.nixosSystem {
+        # Guest running inside tart on macmini (see docs/tart1.md).
+        tart1 = nixpkgs.lib.nixosSystem {
           inherit specialArgs;
-          modules = [ ./hosts/tart-nixos ];
+          modules = [ ./hosts/tart1 ];
         };
       };
 
@@ -70,19 +70,19 @@
       };
 
       # One-shot provisioning of the tart guest: seed image -> kexec -> disko ->
-      # hosts/tart-nixos. See docs/tart-nixos.md.
-      packages.${darwinSystem}.install-tart-nixos = darwinPkgs.writeShellApplication {
-        name = "install-tart-nixos";
+      # hosts/tart1. See docs/tart1.md.
+      packages.${darwinSystem}.install-tart1 = darwinPkgs.writeShellApplication {
+        name = "install-tart1";
         runtimeInputs = with darwinPkgs; [
           openssh
           sshpass
         ];
-        text = builtins.readFile ./scripts/install-tart-nixos.sh;
+        text = builtins.readFile ./scripts/install-tart1.sh;
       };
 
-      apps.${darwinSystem}.install-tart-nixos = {
+      apps.${darwinSystem}.install-tart1 = {
         type = "app";
-        program = "${self.packages.${darwinSystem}.install-tart-nixos}/bin/install-tart-nixos";
+        program = "${self.packages.${darwinSystem}.install-tart1}/bin/install-tart1";
       };
     };
 }

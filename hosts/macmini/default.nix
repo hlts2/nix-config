@@ -155,9 +155,9 @@
 
     vms = {
       # NixOS guest for long-running containers; config lives in
-      # hosts/tart-nixos. There is no NixOS image to clone from, so the VM is
-      # provisioned once with `nix run .#install-tart-nixos` and only run here.
-      nixos = {
+      # hosts/tart1. There is no NixOS image to clone from, so the VM is
+      # provisioned once with `nix run .#install-tart1` and only run here.
+      tart1 = {
         image = null;
         cpu = 4;
         memory = 8192;

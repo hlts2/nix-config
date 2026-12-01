@@ -165,6 +165,12 @@
         diskSize = 30;
         headless = true;
         autoStart = true;
+
+        # Join the LAN directly so the guest gets its address from the router's
+        # DHCP instead of macOS' NAT, which makes it reachable from other hosts
+        # and lets the address be pinned with a DHCP reservation.
+        net = "bridged";
+        bridgedInterface = "en1";
       };
     };
   };

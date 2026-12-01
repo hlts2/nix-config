@@ -44,11 +44,11 @@
     {
       # NixOS (Linux)
       nixosConfigurations = {
-        thinkpad-x1 = nixpkgs.lib.nixosSystem {
+        x1 = nixpkgs.lib.nixosSystem {
           system = systems.linux;
           specialArgs = { inherit inputs username; };
           modules = [
-            ./hosts/thinkpad-x1/configuration.nix
+            ./hosts/x1/configuration.nix
 
             home-manager.nixosModules.home-manager
             {
@@ -67,7 +67,7 @@
           system = systems.darwin;
           specialArgs = { inherit inputs username; };
           modules = [
-            ./hosts/darwin/configuration.nix
+            ./hosts/macmini/configuration.nix
 
             inputs.nix-homebrew.darwinModules.nix-homebrew
             {

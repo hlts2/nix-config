@@ -98,14 +98,25 @@ log "Copying the flake to the builder"
 tar -C "$FLAKE_DIR" --exclude .git --exclude .direnv --exclude result -czf - . |
   builder_ssh 'rm -rf ~/nix-config && mkdir -p ~/nix-config && tar -C ~/nix-config -xzf -'
 
-log "Running disko-install for .#$ATTR onto /dev/vdb (this takes a while)"
+# disko-install runs the bootloader installer in a chroot where systemd-boot's
+# check-mountpoints cannot see /boot, so partition with disko and install with
+# nixos-install, which is the same path the installer ISO uses.
+log "Partitioning /dev/vdb and installing .#$ATTR (this takes a while)"
 builder_ssh "sudo bash -s" <<REMOTE
 set -euo pipefail
 export PATH=/nix/var/nix/profiles/default/bin:\$PATH
+flake="path:/home/$BUILDER_USER/nix-config#$ATTR"
+
 nix --extra-experimental-features 'nix-command flakes' \
-  run github:nix-community/disko#disko-install -- \
-  --flake "path:/home/$BUILDER_USER/nix-config#$ATTR" \
-  --disk main /dev/vdb
+  run github:nix-community/disko -- \
+  --mode destroy,format,mount --yes-wipe-all-disks \
+  --flake "\$flake" --disk main /dev/vdb
+
+nix --extra-experimental-features 'nix-command flakes' \
+  shell nixpkgs#nixos-install-tools -c \
+  nixos-install --root /mnt --flake "\$flake" --no-root-passwd --no-channel-copy
+
+umount -R /mnt
 REMOTE
 
 log "Installation finished, discarding the builder"

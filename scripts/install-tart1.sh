@@ -104,7 +104,10 @@ tar -C "$FLAKE_DIR" --exclude .git --exclude .direnv --exclude result -czf - . |
 log "Partitioning /dev/vdb and installing .#$ATTR (this takes a while)"
 builder_ssh "sudo bash -s" <<REMOTE
 set -euo pipefail
-export PATH=/nix/var/nix/profiles/default/bin:\$PATH
+# nixos-install hands this PATH to the chroot it installs the bootloader in.
+# On a NixOS installer /run/current-system/sw/bin is already there; on this
+# builder it is not, and without it the chroot cannot find mount(8).
+export PATH=/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:\$PATH
 flake="path:/home/$BUILDER_USER/nix-config#$ATTR"
 
 nix --extra-experimental-features 'nix-command flakes' \

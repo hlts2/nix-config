@@ -46,7 +46,7 @@ in
       ]
       ++ lib.optionals isDarwin [
         # macOS only
-        tart
+        # tart is installed system-wide by modules/darwin/tart.nix
         orchard
       ];
   };

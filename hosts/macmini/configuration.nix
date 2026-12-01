@@ -8,6 +8,10 @@
 }:
 
 {
+  imports = [
+    ../../modules/darwin/tart.nix
+  ];
+
   # Nix is managed by Determinate Systems installer, not nix-darwin.
   # Settings (experimental-features, gc, etc.) are configured via Determinate.
   nix.enable = false;
@@ -145,6 +149,19 @@
   users.users.${username} = {
     home = "/Users/${username}";
     shell = pkgs.zsh;
+  };
+
+  # Tart VMs (see modules/darwin/tart.nix). VM definitions go in
+  # `local.tart.vms`, e.g.
+  #   local.tart.vms.linux = {
+  #     image = "ghcr.io/cirruslabs/ubuntu:latest";
+  #     cpu = 4;
+  #     memory = 8192;
+  #     diskSize = 100;
+  #   };
+  local.tart = {
+    enable = true;
+    vms = { };
   };
 
   # Security

@@ -143,7 +143,6 @@
     "ghostty"
   ];
 
-
   # User configuration
   users.users.${username} = {
     home = "/Users/${username}";
@@ -170,7 +169,7 @@
         # DHCP instead of macOS' NAT, which makes it reachable from other hosts
         # and lets the address be pinned with a DHCP reservation.
         net = "bridged";
-        bridgedInterface = "en1";
+        bridgedInterface = "en0";
       };
     };
   };

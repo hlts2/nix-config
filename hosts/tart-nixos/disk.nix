@@ -2,8 +2,8 @@
 #
 # Inside the guest the disk is /dev/vda, but provisioning runs from a builder VM
 # where it is attached as a second drive. The device is therefore a parameter:
-# the flake exposes this file as `diskoConfigurations.tart1`, so provisioning can
-# run `disko --flake .#tart1 --argstr device /dev/vdb`.
+# the flake exposes this file as `diskoConfigurations.tart-nixos`, so provisioning can
+# run `disko --flake .#tart-nixos --argstr device /dev/vdb`.
 {
   device ? "/dev/vda",
   ...

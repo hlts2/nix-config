@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# OpenShell gateway with the Docker compute driver.
+# Copied from https://github.com/ai-openshell/openshell/blob/v0.1.11/deploy/docker/docker-compose.yml
+# (comments trimmed). Run by the openshell-gateway systemd unit (./default.nix).
+
+services:
+  gateway:
+    image: &gateway-image quay.io/ai-openshell/gateway:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+    # The image's default CMD passes --bind-address 0.0.0.0, and CLI flags beat
+    # the TOML file. Clearing it lets gateway.toml keep the API on loopback.
+    command: []
+
+    # Docker-outside-of-Docker: needs the host socket, not --privileged.
+    user: "0"
+
+    ports:
+      - "127.0.0.1:${OPENSHELL_PORT:-8080}:8080" # gRPC / control plane
+      - "127.0.0.1:${OPENSHELL_HEALTH_PORT:-8081}:8081" # /healthz, /readyz
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Source == target: the supervisor binary extracted here is bind-mounted
+      # into sandbox containers by the host Docker daemon.
+      - &openshell-data
+        type: bind
+        source: /var/lib/openshell
+        target: /var/lib/openshell
+        bind:
+          create_host_path: true
+      - type: bind
+        source: ./gateway.toml
+        target: /etc/openshell/gateway.toml
+        read_only: true
+
+    environment:
+      OPENSHELL_GATEWAY_CONFIG: /etc/openshell/gateway.toml
+      # Not allowed in the TOML file.
+      OPENSHELL_DB_URL: "sqlite:/var/lib/openshell/gateway.db?mode=rwc"
+      XDG_DATA_HOME: /var/lib/openshell
+      HOME: /var/lib/openshell
+
+  # One-shot: generates the sandbox JWT keys (kept if present).
+  init:
+    image: *gateway-image
+    user: "0"
+    restart: "no"
+    command: ["generate-certs", "--output-dir", "/var/lib/openshell/tls"]
+    environment:
+      HOME: /var/lib/openshell
+    volumes:
+      - *openshell-data

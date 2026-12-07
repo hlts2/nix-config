@@ -15,6 +15,7 @@
   imports = [
     inputs.disko.nixosModules.disko
     ./disk.nix
+    ../../modules/nixos/openshell
   ];
 
   # Apple Silicon guest.
@@ -42,7 +43,7 @@
 
   time.timeZone = "Asia/Tokyo";
   i18n.defaultLocale = "en_US.UTF-8";
-  console.keyMap = "us";
+  console.keyMap = "jp106";
 
   # The only way in: no console on a headless VM.
   services.openssh = {
@@ -51,6 +52,12 @@
       PermitRootLogin = "no";
       PasswordAuthentication = false;
     };
+  };
+
+  # Sandbox runtime for agents (see modules/nixos/openshell).
+  local.openshell = {
+    enable = true;
+    arch = "aarch64";
   };
 
   # Long-running containers.

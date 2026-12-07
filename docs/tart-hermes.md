@@ -1,14 +1,14 @@
-# NixOS guest on tart (`tart-nixos`)
+# NixOS guest on tart (`tart-hermes`)
 
 A headless NixOS VM running under tart on the macmini, used for long-running
 containers (Docker).
 
 | Item | Value |
 |---|---|
-| Flake attribute | `nixosConfigurations.tart-nixos` |
-| Configuration | `hosts/tart-nixos/{default.nix,disk.nix}` |
-| Provisioning | `nix run .#install-tart-nixos` (`scripts/install-tart-nixos.sh`) |
-| Started by the host | `local.tart.vms.tart-nixos` in `hosts/macmini/default.nix` (`modules/darwin/tart.nix`) |
+| Flake attribute | `nixosConfigurations.tart-hermes` |
+| Configuration | `hosts/tart/hermes/{default.nix,disk.nix}` |
+| Provisioning | `nix run .#install-tart-hermes` (`scripts/install-tart-hermes.sh`) |
+| Started by the host | `local.tart.vms.tart-hermes` in `hosts/macmini/default.nix` (`modules/darwin/tart.nix`) |
 | Platform | `aarch64-linux` |
 | Disk | `/dev/vda`, 30 GiB — GPT with a 1G ESP and an ext4 root, managed by disko |
 
@@ -18,53 +18,53 @@ Two commands, no console interaction, no temporary edits:
 
 ```bash
 darwin-rebuild switch --flake .#macmini   # installs tart, the agent waits
-nix run .#install-tart-nixos                   # creates and installs the guest
+nix run .#install-tart-hermes                   # creates and installs the guest
 ```
 
 The LaunchAgent picks the VM up on its own once it exists; nothing has to be
 re-applied afterwards.
 
 ```bash
-tart ip tart-nixos
-ssh hlts2@$(tart ip tart-nixos)
-tail -f ~/Library/Logs/tart/tart-nixos.log
-launchctl print gui/$UID/org.nixos.tart-tart-nixos
+tart ip tart-hermes
+ssh hlts2@$(tart ip tart-hermes)
+tail -f ~/Library/Logs/tart/tart-hermes.log
+launchctl print gui/$UID/org.nixos.tart-tart-hermes
 ```
 
 Put the public key you want to log in with into `openssh.authorizedKeys.keys`
-of `hosts/tart-nixos/default.nix` before provisioning — the installation succeeds
+of `hosts/tart/hermes/default.nix` before provisioning — the installation succeeds
 without it, but the finished guest would be unreachable.
 
 ## Updating the guest
 
 ```bash
-nixos-rebuild switch --flake .#tart-nixos \
-  --target-host hlts2@$(tart ip tart-nixos) \
-  --build-host hlts2@$(tart ip tart-nixos) \
+nixos-rebuild switch --flake .#tart-hermes \
+  --target-host hlts2@$(tart ip tart-hermes) \
+  --build-host hlts2@$(tart ip tart-hermes) \
   --use-remote-sudo
 ```
 
-To start over: `tart delete tart-nixos && nix run .#install-tart-nixos`.
+To start over: `tart delete tart-hermes && nix run .#install-tart-hermes`.
 
 ## How provisioning works
 
 tart publishes no NixOS image, so the guest has to be installed rather than
 cloned. The installation runs entirely over SSH from a throwaway builder VM:
 
-1. `tart create --linux tart-nixos` — an empty disk, never booted
+1. `tart create --linux tart-hermes` — an empty disk, never booted
 2. a builder VM is cloned from a stock Linux image and started with that disk
    attached as a second drive (`--disk`), where it appears as `/dev/vdb`
 3. Nix is installed in the builder and this working tree is copied over
-4. `disko-install --flake path:~/nix-config#tart-nixos --disk main /dev/vdb`
+4. `disko-install --flake path:~/nix-config#tart-hermes --disk main /dev/vdb`
    partitions the disk, installs the system and writes the bootloader
-5. the builder is deleted; `tart-nixos` now boots on its own
+5. the builder is deleted; `tart-hermes` now boots on its own
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `VM_NAME` / `ATTR` | `tart-nixos` | tart VM name and flake attribute |
+| `VM_NAME` / `ATTR` | `tart-hermes` | tart VM name and flake attribute |
 | `BUILDER_IMAGE` | `ghcr.io/cirruslabs/ubuntu:latest` | image used for the builder |
 | `BUILDER_USER` / `BUILDER_PASSWORD` | `admin` / `admin` | credentials of that image |
-| `CPU` / `MEMORY` / `DISK_SIZE` | `4` / `8192` / `30` | target VM hardware, must match `local.tart.vms.tart-nixos` |
+| `CPU` / `MEMORY` / `DISK_SIZE` | `4` / `8192` / `30` | target VM hardware, must match `local.tart.vms.tart-hermes` |
 | `FLAKE_DIR` | `$PWD` | working tree that is copied to the builder |
 
 ### Why not kexec or the ISO
@@ -92,14 +92,14 @@ the removable path (`\EFI\BOOT\BOOTAA64.EFI`), which the firmware boots anyway.
 ## Notes
 
 - Until the VM is provisioned the LaunchAgent logs
-  `VM tart-nixos does not exist yet, waiting for provisioning` every 30s and does
+  `VM tart-hermes does not exist yet, waiting for provisioning` every 30s and does
   nothing else.
 - The NAT address changes between boots. For a stable address either set
-  `local.tart.vms.tart-nixos.net = "bridged"` and use a DHCP reservation, or install
+  `local.tart.vms.tart-hermes.net = "bridged"` and use a DHCP reservation, or install
   Tailscale in the guest.
-- Growing the disk: raise `local.tart.vms.tart-nixos.diskSize`, then extend the
+- Growing the disk: raise `local.tart.vms.tart-hermes.diskSize`, then extend the
   partition and the ext4 filesystem inside the guest. `tart set --disk-size`
   cannot shrink a disk.
 - To share a host directory, set
-  `local.tart.vms.tart-nixos.directories.src.path = "/Users/hlts2/src";` — it shows
+  `local.tart.vms.tart-hermes.directories.src.path = "/Users/hlts2/src";` — it shows
   up in the guest as a virtiofs mount.

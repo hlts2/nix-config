@@ -11,10 +11,10 @@
 # drive. Nothing has to be typed anywhere and the target VM is never booted
 # until it already contains NixOS.
 #
-#   DISK_SIZE=50 ./scripts/install-tart-nixos.sh
+#   DISK_SIZE=50 ./scripts/install-tart-hermes.sh
 
-VM_NAME="${VM_NAME:-tart-nixos}"
-ATTR="${ATTR:-tart-nixos}"
+VM_NAME="${VM_NAME:-tart-hermes}"
+ATTR="${ATTR:-tart-hermes}"
 BUILDER_NAME="${BUILDER_NAME:-${VM_NAME}-builder}"
 BUILDER_IMAGE="${BUILDER_IMAGE:-ghcr.io/cirruslabs/ubuntu:latest}"
 BUILDER_USER="${BUILDER_USER:-admin}"

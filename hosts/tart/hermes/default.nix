@@ -1,8 +1,8 @@
 # NixOS guest running inside tart on macmini (Apple Virtualization.framework).
 #
 # Headless server for long-running containers. Bootstrap instructions live in
-# docs/tart-nixos.md; the VM itself is started by modules/darwin/tart.nix on the
-# host side (`local.tart.vms.tart-nixos`).
+# docs/tart-hermes.md; the VM itself is started by modules/darwin/tart.nix on the
+# host side (`local.tart.vms.tart-hermes`).
 {
   lib,
   pkgs,
@@ -15,7 +15,7 @@
   imports = [
     inputs.disko.nixosModules.disko
     ./disk.nix
-    ../../modules/nixos/openshell
+    ../../../modules/nixos/openshell
   ];
 
   # Apple Silicon guest.
@@ -36,7 +36,7 @@
   ];
 
   networking = {
-    hostName = "tart-nixos";
+    hostName = "tart-hermes";
     useDHCP = lib.mkDefault true;
     firewall.allowedTCPPorts = [ 22 ];
   };

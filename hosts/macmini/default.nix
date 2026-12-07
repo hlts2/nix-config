@@ -155,10 +155,10 @@
     enable = true;
 
     # vms = {
-    #   # NixOS guest for long-running containers; config lives in hosts/tart-nixos.
+    #   # NixOS guest for long-running containers; config lives in hosts/tart/hermes.
     #   # There is no NixOS image to clone from, so the VM is provisioned once
-    #   # with `nix run .#install-tart-nixos`; until then the agent just waits.
-    #   tart-nixos = {
+    #   # with `nix run .#install-tart-hermes`; until then the agent just waits.
+    #   tart-hermes = {
     #     image = null;
     #     cpu = 4;
     #     memory = 8192;

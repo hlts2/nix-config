@@ -54,17 +54,17 @@
           modules = [ ./hosts/x1 ];
         };
 
-        # Guest running inside tart on macmini (see docs/tart-nixos.md).
-        tart-nixos = nixpkgs.lib.nixosSystem {
+        # Guest running inside tart on macmini (see docs/tart-hermes.md).
+        tart-hermes = nixpkgs.lib.nixosSystem {
           inherit specialArgs;
-          modules = [ ./hosts/tart-nixos ];
+          modules = [ ./hosts/tart/hermes ];
         };
       };
 
-      # Same layout as hosts/tart-nixos/disk.nix, but with the device overridable so
+      # Same layout as hosts/tart/hermes/disk.nix, but with the device overridable so
       # provisioning can target the disk as seen from the builder VM:
-      #   disko --flake .#tart-nixos --argstr device /dev/vdb
-      diskoConfigurations.tart-nixos = import ./hosts/tart-nixos/disk.nix;
+      #   disko --flake .#tart-hermes --argstr device /dev/vdb
+      diskoConfigurations.tart-hermes = import ./hosts/tart/hermes/disk.nix;
 
       # macOS (Darwin). The platform comes from hosts/macmini/default.nix.
       darwinConfigurations = {
@@ -75,20 +75,20 @@
       };
 
       # One-shot provisioning of the tart guest: seed image -> kexec -> disko ->
-      # hosts/tart-nixos. See docs/tart-nixos.md.
-      packages.${darwinSystem}.install-tart-nixos = darwinPkgs.writeShellApplication {
-        name = "install-tart-nixos";
+      # hosts/tart/hermes. See docs/tart-hermes.md.
+      packages.${darwinSystem}.install-tart-hermes = darwinPkgs.writeShellApplication {
+        name = "install-tart-hermes";
         runtimeInputs = with darwinPkgs; [
           curl
           openssh
           sshpass
         ];
-        text = builtins.readFile ./scripts/install-tart-nixos.sh;
+        text = builtins.readFile ./scripts/install-tart-hermes.sh;
       };
 
-      apps.${darwinSystem}.install-tart-nixos = {
+      apps.${darwinSystem}.install-tart-hermes = {
         type = "app";
-        program = "${self.packages.${darwinSystem}.install-tart-nixos}/bin/install-tart-nixos";
+        program = "${self.packages.${darwinSystem}.install-tart-hermes}/bin/install-tart-hermes";
       };
     };
 }

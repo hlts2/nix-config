@@ -63,8 +63,9 @@
 
   # System packages
   environment.systemPackages = with pkgs; [
-    git
     curl
+    git
+    nixos-rebuild-ng
     wget
   ];
 

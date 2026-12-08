@@ -11,3 +11,16 @@ model:
 
 agent:
   reasoning_effort: high
+
+terminal:
+  backend: local
+  cwd: /opt/data/workspace
+
+approvals:
+  mode: smart
+  unattended_mode: deny
+
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false

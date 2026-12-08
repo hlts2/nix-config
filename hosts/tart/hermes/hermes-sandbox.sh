@@ -45,6 +45,7 @@ install -m 644 "$CONFIG" "$DATA_DIR/config.yaml"
 
 # Cached after the first build; the gateway uses the local image as is
 # (image_pull_policy = "if_not_present").
+# shellcheck disable=SC2153 # set by hermes-sandbox.service
 image="hermes-openshell:${IMAGE##*:}"
 echo "building $image from $IMAGE"
 docker build --quiet --build-arg BASE="$IMAGE" -t "$image" - <"$DOCKERFILE" >/dev/null

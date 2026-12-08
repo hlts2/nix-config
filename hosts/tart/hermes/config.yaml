@@ -8,3 +8,6 @@ model:
   default: DeepSeek-V4-Pro
   base_url: https://api.relax.ai/v1
   key_env: RELAX_API_KEY
+
+agent:
+  reasoning_effort: high

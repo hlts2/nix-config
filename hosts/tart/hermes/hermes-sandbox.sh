@@ -7,7 +7,7 @@
 #   CONFIG        Hermes config.yaml
 #   PROVIDERS     space-separated provider names that must be registered
 #   PASS_ENV      space-separated optional settings passed to the sandbox
-#   DATA_DIR      host directory bind-mounted as /opt/data (HERMES_HOME)
+#   DATA_DIR      host directory bind-mounted as /opt/data (HOME)
 # Secrets are never handled here: providers are registered by hand once
 # (docs/tart-hermes.md) and the gateway keeps them.
 
@@ -39,9 +39,9 @@ done
 
 openshell policy lint "$POLICY"
 
-# Hermes reads $HERMES_HOME/config.yaml, and HERMES_HOME (/opt/data) is
-# DATA_DIR bind-mounted, so the config is placed from here.
-install -m 644 "$CONFIG" "$DATA_DIR/config.yaml"
+# Hermes reads ~/.hermes/config.yaml, and HOME (/opt/data) is DATA_DIR
+# bind-mounted, so the config is placed from here.
+install -D -m 644 "$CONFIG" "$DATA_DIR/.hermes/config.yaml"
 
 # Cached after the first build; the gateway uses the local image as is
 # (image_pull_policy = "if_not_present").

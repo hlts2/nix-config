@@ -1,5 +1,5 @@
-# Hermes config.yaml, copied to /mnt/shared/hermes-home/config.yaml (the
-# sandbox's /opt/data) on every run of hermes-sandbox.service (see ./hermes.nix):
+# Hermes config.yaml, copied to /mnt/shared/hermes-home/.hermes/config.yaml
+# (~/.hermes in the sandbox) on every run of hermes-sandbox.service (./hermes.nix):
 # this file is the source of truth, edits made from
 # inside Hermes do not survive a restart. No secrets here: the key is read from
 # RELAX_API_KEY, which only holds an OpenShell placeholder in the sandbox.

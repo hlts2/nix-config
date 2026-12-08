@@ -12,7 +12,7 @@
 }:
 
 let
-  # Bind-mounted as /opt/data (HERMES_HOME): virtiofs from the macmini's
+  # Bind-mounted as /opt/data (HOME): virtiofs from the macmini's
   # ~/tart-shared/hermes-home, so Hermes' state outlives the sandbox and VM.
   dataDir = "/mnt/shared/hermes-home";
 

@@ -4,6 +4,10 @@
 # by that user; the upstream image has USER root and WORKDIR /opt/hermes.
 ARG BASE
 FROM ${BASE}
+# XDG_RUNTIME_DIR: the gateway puts its control socket here. The image's root
+# entrypoint (skipped in the sandbox) would hand it to the hermes user.
+USER root
+RUN install -d -o 10000 -g 10000 -m 700 /tmp/hermes-runtime
 # The image's hermes user; must match process.run_as_user in policy.yaml.
 USER 10000:10000
 # OpenShell-managed workspace. Hermes' state is in /opt/data (bind mount).

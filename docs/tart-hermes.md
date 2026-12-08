@@ -48,7 +48,7 @@ To start over: `tart delete tart-hermes && nix run .#install-tart-hermes`.
 
 ## Hermes
 
-`hosts/tart/hermes/hermes.nix` runs Hermes Agent's messaging gateway (Slack) in an OpenShell sandbox. `hermes-sandbox.service` reconciles it at boot and on every rebuild: it imports the provider profiles in `hosts/tart/hermes/openshell/profiles`, checks that the providers are registered, and creates the `hermes` sandbox from `nousresearch/hermes-agent` with `openshell/policy.yaml`, or starts it and refreshes its network policy if it exists. `hosts/tart/hermes/config.yaml` is copied to `/mnt/shared/hermes-home/.hermes/config.yaml` (`~/.hermes/config.yaml` in the sandbox, where `HOME` is `/opt/data`) on every run of the service.
+`hosts/tart/hermes/hermes.nix` runs Hermes Agent's messaging gateway (Slack) in an OpenShell sandbox. `hermes-sandbox.service` reconciles it at boot and on every rebuild: it imports the provider profiles in `hosts/tart/hermes/openshell/profiles`, checks that the providers are registered, and creates the `hermes` sandbox from `nousresearch/hermes-agent` with `openshell/policy.yaml`, or starts it and refreshes its network policy if it exists. `hosts/tart/hermes/config.yaml` is copied to `/mnt/shared/hermes-home/config.yaml` (`/opt/data/config.yaml` in the sandbox) on every run of the service.
 
 Inside the sandbox Hermes only sees placeholders for its keys; the OpenShell proxy swaps in the real value for the key's own host. Everything not allowed by a profile or the policy is denied, the LAN included.
 
@@ -77,7 +77,7 @@ openshell sandbox get hermes
 
 Network rules in `policy.yaml` apply on the next rebuild. A new image tag, `config.yaml`, the filesystem/process part of the policy or the settings need a new sandbox: `openshell sandbox delete hermes && sudo systemctl restart hermes-sandbox`. Profiles are only imported when missing, so after editing one, update it with `openshell provider profile update`.
 
-Hermes state (`/opt/data`, its `HOME`) is a bind mount of `/mnt/shared/hermes-home`, the virtiofs share of the macmini's `~/tart-shared/hermes-home`, so it survives deleting the sandbox or the VM. Create that directory on the macmini before the first run. The gateway allows bind mounts for this (`modules/nixos/openshell/gateway.toml`); a bind mount bypasses the sandbox's filesystem policy for the mounted path.
+Hermes state (`/opt/data`, its `HERMES_HOME`) is a bind mount of `/mnt/shared/hermes-home`, the virtiofs share of the macmini's `~/tart-shared/hermes-home`, so it survives deleting the sandbox or the VM. Create that directory on the macmini before the first run. The gateway allows bind mounts for this (`modules/nixos/openshell/gateway.toml`); a bind mount bypasses the sandbox's filesystem policy for the mounted path.
 
 ## How provisioning works
 

@@ -10,7 +10,9 @@
 # Secrets are never handled here: providers are registered by hand once
 # (docs/tart-hermes.md) and the gateway keeps them.
 
+# shellcheck disable=SC2153 # set by hermes-sandbox.service
 read -ra providers <<<"$PROVIDERS"
+# shellcheck disable=SC2153 # set by hermes-sandbox.service
 read -ra pass_env <<<"$PASS_ENV"
 
 echo "waiting for the OpenShell gateway"

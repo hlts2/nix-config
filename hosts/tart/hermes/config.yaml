@@ -26,3 +26,4 @@ telemetry:
     send: false
     # Without the offer version, a "No thanks" is offered again.
     offer_version: 2
+_config_version: 57

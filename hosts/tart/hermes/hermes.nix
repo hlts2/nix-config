@@ -12,6 +12,10 @@
 }:
 
 let
+  # Bind-mounted as /opt/data (HERMES_HOME): virtiofs from the macmini's
+  # ~/tart-shared/hermes-home, so Hermes' state outlives the sandbox and VM.
+  dataDir = "/mnt/shared/hermes-home";
+
   reconcile = pkgs.writeShellApplication {
     name = "hermes-sandbox";
     runtimeInputs = [
@@ -23,6 +27,8 @@ let
   };
 in
 {
+  local.openshell.bindMountSources = [ dataDir ];
+
   systemd.services.hermes-sandbox = {
     description = "Hermes Agent in an OpenShell sandbox";
     requires = [ "openshell-gateway.service" ];
@@ -43,12 +49,10 @@ in
       # Not secret, but personal (user and channel IDs): kept out of git in
       # /var/lib/hermes-sandbox/settings.env and passed through when set.
       PASS_ENV = "SLACK_ALLOWED_USERS SLACK_HOME_CHANNEL";
-      # Bind-mounted as /opt/data (HERMES_HOME): virtiofs from the macmini's
-      # ~/tart-shared/hermes-home, so Hermes' state outlives the sandbox and VM.
-      DATA_DIR = "/mnt/shared/hermes-home";
+      DATA_DIR = dataDir;
     };
 
-    unitConfig.RequiresMountsFor = "/mnt/shared/hermes-home";
+    unitConfig.RequiresMountsFor = dataDir;
 
     serviceConfig = {
       Type = "oneshot";

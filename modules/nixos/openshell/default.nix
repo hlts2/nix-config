@@ -36,7 +36,19 @@ let
     '';
   };
 
-  compose = "${pkgs.docker-compose}/bin/docker-compose -p openshell -f /etc/openshell/docker-compose.yml";
+  # The gateway checks that a sandbox bind-mount source exists in its own
+  # filesystem before dockerd mounts it, so each source is also mounted
+  # (read-only, same path) into the gateway container.
+  composeOverride = (pkgs.formats.yaml { }).generate "docker-compose.override.yml" {
+    services.gateway.volumes = map (path: {
+      type = "bind";
+      source = path;
+      target = path;
+      read_only = true;
+    }) cfg.bindMountSources;
+  };
+
+  compose = "${pkgs.docker-compose}/bin/docker-compose -p openshell -f /etc/openshell/docker-compose.yml -f /etc/openshell/docker-compose.override.yml";
 in
 {
   options.local.openshell = {
@@ -57,12 +69,25 @@ in
       readOnly = true;
       description = "The OpenShell CLI installed by this module, for services that drive the gateway.";
     };
+
+    bindMountSources = lib.mkOption {
+      type = lib.types.listOf lib.types.path;
+      default = [ ];
+      example = [ "/srv/agent-data" ];
+      description = ''
+        Host directories that sandboxes bind-mount through
+        `--driver-config-json`. Each is made visible to the gateway container
+        under the same path, and the gateway starts only once they are mounted.
+        Bind mounts must also be enabled in gateway.toml.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
     virtualisation.docker.enable = true;
 
     environment.etc."openshell/docker-compose.yml".source = ./docker-compose.yml;
+    environment.etc."openshell/docker-compose.override.yml".source = composeOverride;
     environment.etc."openshell/gateway.toml".source = ./gateway.toml;
 
     environment.systemPackages = [ cfg.package ];
@@ -72,8 +97,10 @@ in
       requires = [ "docker.service" ];
       after = [ "docker.service" ];
       wantedBy = [ "multi-user.target" ];
+      unitConfig.RequiresMountsFor = cfg.bindMountSources;
       restartTriggers = [
         ./docker-compose.yml
+        composeOverride
         ./gateway.toml
       ];
       serviceConfig = {

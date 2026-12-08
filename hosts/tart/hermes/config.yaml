@@ -5,6 +5,6 @@
 # RELAX_API_KEY, which only holds an OpenShell placeholder in the sandbox.
 model:
   provider: custom
-  default: Kimi-K25
+  default: DeepSeek-V4-Pro
   base_url: https://api.relax.ai/v1
   key_env: RELAX_API_KEY

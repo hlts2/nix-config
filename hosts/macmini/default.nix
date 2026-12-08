@@ -154,41 +154,41 @@
   local.tart = {
     enable = true;
 
-    # vms = {
-    #   # NixOS guest for long-running containers; config lives in hosts/tart/hermes.
-    #   # There is no NixOS image to clone from, so the VM is provisioned once
-    #   # with `nix run .#install-tart-hermes`; until then the agent just waits.
-    #   tart-hermes = {
-    #     image = null;
-    #     cpu = 4;
-    #     memory = 8192;
-    #     diskSize = 30;
-    #     headless = true;
-    #     autoStart = true;
-    #
-    #     # Join the LAN directly so the guest gets its address from the router's
-    #     # DHCP instead of macOS' NAT, which makes it reachable from other hosts
-    #     # and lets the address be pinned with a DHCP reservation.
-    #     net = "bridged";
-    #     bridgedInterface = "en0";
-    #   };
-    #
-    #   # Ubuntu guest for NemoHermes (NVIDIA NemoClaw running Hermes Agent in an
-    #   # OpenShell sandbox). Its installer assumes apt and is validated on
-    #   # Ubuntu 24.04, so this is a stock image rather than a NixOS host; the
-    #   # guest is set up by hand, see docs/tart-ubuntu.md.
-    #   tart-ubuntu = {
-    #     image = "ghcr.io/cirruslabs/ubuntu:24.04";
-    #     cpu = 4;
-    #     memory = 8192;
-    #     diskSize = 50;
-    #     headless = true;
-    #     autoStart = true;
-    #
-    #     net = "bridged";
-    #     bridgedInterface = "en0";
-    #   };
-    # };
+    vms = {
+      # NixOS guest for long-running containers; config lives in hosts/tart/hermes.
+      # There is no NixOS image to clone from, so the VM is provisioned once
+      # with `nix run .#install-tart-hermes`; until then the agent just waits.
+      tart-hermes = {
+        image = null;
+        cpu = 4;
+        memory = 8192;
+        diskSize = 30;
+        headless = true;
+        autoStart = true;
+
+        # Join the LAN directly so the guest gets its address from the router's
+        # DHCP instead of macOS' NAT, which makes it reachable from other hosts
+        # and lets the address be pinned with a DHCP reservation.
+        net = "bridged";
+        bridgedInterface = "en0";
+      };
+      #
+      #   # Ubuntu guest for NemoHermes (NVIDIA NemoClaw running Hermes Agent in an
+      #   # OpenShell sandbox). Its installer assumes apt and is validated on
+      #   # Ubuntu 24.04, so this is a stock image rather than a NixOS host; the
+      #   # guest is set up by hand, see docs/tart-ubuntu.md.
+      #   tart-ubuntu = {
+      #     image = "ghcr.io/cirruslabs/ubuntu:24.04";
+      #     cpu = 4;
+      #     memory = 8192;
+      #     diskSize = 50;
+      #     headless = true;
+      #     autoStart = true;
+      #
+      #     net = "bridged";
+      #     bridgedInterface = "en0";
+      #   };
+    };
   };
 
   # Security

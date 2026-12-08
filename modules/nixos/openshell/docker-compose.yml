@@ -13,8 +13,8 @@ services:
       init:
         condition: service_completed_successfully
 
-    # The image's default CMD passes --bind-address 0.0.0.0, and CLI flags beat
-    # the TOML file. Clearing it lets gateway.toml keep the API on loopback.
+    # CLI flags beat the TOML file; clearing the image's default CMD keeps
+    # gateway.toml the single source of the listen addresses.
     command: []
 
     # Docker-outside-of-Docker: needs the host socket, not --privileged.

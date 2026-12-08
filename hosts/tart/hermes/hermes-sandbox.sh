@@ -1,6 +1,7 @@
 # Bring the Hermes OpenShell sandbox to the declared state. Run by
 # hermes-sandbox.service (./hermes.nix), which sets:
-#   IMAGE         Hermes image reference
+#   IMAGE         upstream Hermes image reference
+#   DOCKERFILE    adapts IMAGE to OpenShell, built locally as hermes-openshell
 #   PROFILES_DIR  provider profiles (*.yaml, file name = profile id)
 #   POLICY        sandbox policy
 #   CONFIG        Hermes config.yaml
@@ -42,6 +43,12 @@ openshell policy lint "$POLICY"
 # DATA_DIR bind-mounted, so the config is placed from here.
 install -m 644 "$CONFIG" "$DATA_DIR/config.yaml"
 
+# Cached after the first build; the gateway uses the local image as is
+# (image_pull_policy = "if_not_present").
+image="hermes-openshell:${IMAGE##*:}"
+echo "building $image from $IMAGE"
+docker build --quiet --build-arg BASE="$IMAGE" -t "$image" - <"$DOCKERFILE" >/dev/null
+
 if openshell sandbox get hermes >/dev/null 2>&1; then
   openshell sandbox start hermes >/dev/null 2>&1 || true
   # Only network_policies apply live; filesystem/process changes, a new image
@@ -52,7 +59,7 @@ fi
 
 args=(
   --name hermes
-  --from "$IMAGE"
+  --from "$image"
   --policy "$POLICY"
   --cpu 2
   --memory 4Gi
@@ -70,8 +77,8 @@ for name in "${pass_env[@]}"; do
   fi
 done
 
-# The image's entrypoint starts s6-overlay, which needs root; OpenShell runs
-# the workload as UID 10000 (the image's hermes user, see policy.yaml), so
-# skip it and start the gateway from the venv directly.
-echo "creating sandbox hermes from $IMAGE"
+# The image's entrypoint starts s6-overlay, which needs root; the sandbox runs
+# as UID 10000 (the image's hermes user, see ./openshell/Dockerfile), so skip
+# it and start the gateway from the venv directly.
+echo "creating sandbox hermes from $image"
 openshell sandbox create "${args[@]}" -- /opt/hermes/.venv/bin/hermes gateway run

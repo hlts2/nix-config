@@ -22,6 +22,7 @@ let
       config.local.openshell.package
       pkgs.coreutils
       pkgs.curl
+      config.virtualisation.docker.package
     ];
     text = builtins.readFile ./hermes-sandbox.sh;
   };
@@ -43,6 +44,7 @@ in
       # Bumping the tag: re-check the Python path in ./openshell (policy.yaml).
       IMAGE = "docker.io/nousresearch/hermes-agent:v1.0.0";
       PROFILES_DIR = "${./openshell/profiles}";
+      DOCKERFILE = "${./openshell/Dockerfile}";
       POLICY = "${./openshell/policy.yaml}";
       CONFIG = "${./config.yaml}";
       PROVIDERS = "relax slack";

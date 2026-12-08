@@ -35,6 +35,19 @@
     "sr_mod"
   ];
 
+  # Directories shared by the macmini (`local.tart.vms.tart-hermes.directories`).
+  # tart exposes all named shares under one virtiofs tag, one subdirectory each:
+  # hermes-home -> /mnt/shared/hermes-home.
+  fileSystems."/mnt/shared" = {
+    device = "com.apple.virtio-fs.automount";
+    fsType = "virtiofs";
+    options = [
+      "rw"
+      "relatime"
+      "nofail"
+    ];
+  };
+
   networking = {
     hostName = "tart-hermes";
     useDHCP = lib.mkDefault true;

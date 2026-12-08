@@ -171,6 +171,9 @@
         # and lets the address be pinned with a DHCP reservation.
         net = "bridged";
         bridgedInterface = "en0";
+        directories = {
+          hermes-home.path = "/Users/${username}/tart-shared/hermes-home";
+        };
       };
       #
       #   # Ubuntu guest for NemoHermes (NVIDIA NemoClaw running Hermes Agent in an

@@ -35,3 +35,13 @@ image_pull_policy     = "if_not_present"
 sandbox_label         = "openshell"
 # Docker default for supervisors; use RuntimeDefault only with AppArmor.
 app_armor_profile     = "Unconfined"
+
+# Lets `sandbox create --driver-config-json` bind gateway-host directories into
+# a sandbox (hermes' /opt/data, see hosts/tart/hermes). Bind mounts bypass the
+# sandbox's workspace isolation and filesystem policy for the mounted path, and
+# require resource admission off.
+allow_driver_config = true
+enable_bind_mounts  = true
+
+[openshell.drivers.docker.resource_admission]
+enabled = false

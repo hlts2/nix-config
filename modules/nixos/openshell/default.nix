@@ -50,6 +50,13 @@ in
       example = "aarch64";
       description = "CPU architecture of the OpenShell CLI release binary.";
     };
+
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = openshell-cli;
+      readOnly = true;
+      description = "The OpenShell CLI installed by this module, for services that drive the gateway.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -58,7 +65,7 @@ in
     environment.etc."openshell/docker-compose.yml".source = ./docker-compose.yml;
     environment.etc."openshell/gateway.toml".source = ./gateway.toml;
 
-    environment.systemPackages = [ openshell-cli ];
+    environment.systemPackages = [ cfg.package ];
 
     systemd.services.openshell-gateway = {
       description = "OpenShell gateway (docker compose)";

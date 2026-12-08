@@ -1,0 +1,23 @@
+# relax.ai inference API (OpenAI-compatible). Python path: see ../policy.yaml.
+id: relax
+display_name: relax.ai
+description: relax.ai OpenAI-compatible inference API
+category: inference
+inference_capable: true
+credentials:
+  - name: api_key
+    description: relax.ai API key
+    env_vars: [RELAX_API_KEY]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+discovery:
+  credentials: [api_key]
+endpoints:
+  - host: api.relax.ai
+    port: 443
+    path: /v1/**
+    protocol: rest
+    access: read-write
+    enforcement: enforce
+binaries: [/opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14]

@@ -46,6 +46,39 @@ nixos-rebuild switch --flake .#tart-hermes \
 
 To start over: `tart delete tart-hermes && nix run .#install-tart-hermes`.
 
+## Hermes
+
+`hosts/tart/hermes/hermes.nix` runs Hermes Agent's messaging gateway (Slack) in an OpenShell sandbox. `hermes-sandbox.service` reconciles it at boot and on every rebuild: it imports the provider profiles in `hosts/tart/hermes/openshell/profiles`, checks that the providers are registered, and creates the `hermes` sandbox from `nousresearch/hermes-agent` with `openshell/policy.yaml`, or starts it and refreshes its network policy if it exists. `hosts/tart/hermes/config.yaml` is copied to `/mnt/shared/hermes-home/config.yaml` (`/opt/data/config.yaml` in the sandbox) on every run of the service.
+
+Inside the sandbox Hermes only sees placeholders for its keys; the OpenShell proxy swaps in the real value for the key's own host. Everything not allowed by a profile or the policy is denied, the LAN included.
+
+### First run
+
+The API key and Slack tokens never go into Nix or git. Register them once on the guest, typing the values instead of pasting them into the command line:
+
+```bash
+read -rs RELAX_API_KEY && export RELAX_API_KEY
+openshell provider create --name relax --type relax --credential RELAX_API_KEY
+
+read -rs SLACK_BOT_TOKEN && export SLACK_BOT_TOKEN
+read -rs SLACK_APP_TOKEN && export SLACK_APP_TOKEN
+openshell provider create --name slack --type slack --credential SLACK_BOT_TOKEN --credential SLACK_APP_TOKEN
+```
+
+The profiles must exist before `provider create`; the first start of `hermes-sandbox.service` imports them and then stops with "provider ... is not registered". Non-secret but personal settings (`SLACK_ALLOWED_USERS`, `SLACK_HOME_CHANNEL`) go into `/var/lib/hermes-sandbox/settings.env` as `KEY=value` lines. Then:
+
+```bash
+sudo systemctl restart hermes-sandbox
+journalctl -u hermes-sandbox -f
+openshell sandbox get hermes
+```
+
+### Changing it
+
+Network rules in `policy.yaml` apply on the next rebuild. A new image tag, `config.yaml`, the filesystem/process part of the policy or the settings need a new sandbox: `openshell sandbox delete hermes && sudo systemctl restart hermes-sandbox`. Profiles are only imported when missing, so after editing one, update it with `openshell provider profile update`.
+
+Hermes state (`/opt/data`, its `HERMES_HOME`) is a bind mount of `/mnt/shared/hermes-home`, the virtiofs share of the macmini's `~/tart-shared/hermes-home`, so it survives deleting the sandbox or the VM. Create that directory on the macmini before the first run. The gateway allows bind mounts for this (`modules/nixos/openshell/gateway.toml`); a bind mount bypasses the sandbox's filesystem policy for the mounted path.
+
 ## How provisioning works
 
 tart publishes no NixOS image, so the guest has to be installed rather than

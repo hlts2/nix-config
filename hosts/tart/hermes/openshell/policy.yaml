@@ -1,0 +1,52 @@
+# OpenShell sandbox policy for Hermes.
+#
+# OpenShell matches binaries by resolved path, not by symlink, so the Python
+# path below is what /opt/hermes/.venv/bin/python resolves to in the image
+# pinned in ../hermes.nix. Re-check it (and the copies in ./profiles) when
+# bumping the image:
+#   docker run --rm --entrypoint readlink IMAGE -f /opt/hermes/.venv/bin/python
+#
+# Egress to the model and chat APIs comes from the provider profiles in
+# ./profiles; this file only adds what a profile cannot express (Slack's
+# Socket Mode WebSocket). Everything else, including the LAN, is denied.
+version: 1
+
+filesystem_policy:
+  include_workdir: false
+  read_only:
+    - /usr
+    - /lib
+    - /etc
+    - /proc
+    - /dev/urandom
+    - /opt/hermes
+  read_write:
+    - /opt/data
+    - /tmp
+    - /dev/null
+
+landlock:
+  compatibility: hard_requirement
+
+# The image's own non-root user; its entrypoint (s6-overlay) needs root and
+# is bypassed, see ../hermes.nix.
+process:
+  run_as_user: "10000"
+  run_as_group: "10000"
+
+network_policies:
+  slack_socket_mode:
+    endpoints:
+      - host: "*.slack.com"
+        port: 443
+        protocol: websocket
+        enforcement: enforce
+        rules:
+          - allow:
+              method: GET
+              path: /**
+          - allow:
+              method: WEBSOCKET_TEXT
+              path: /**
+    binaries:
+      - path: /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14

@@ -1,0 +1,30 @@
+# Slack Web API. The bot token and the app-level token (Socket Mode) are both
+# sent as bearer tokens to slack.com. The Socket Mode WebSocket itself is
+# allowed in ../policy.yaml. Python path: see ../policy.yaml.
+id: slack
+display_name: Slack
+description: Slack Web API for the Hermes messaging gateway
+category: messaging
+credentials:
+  - name: bot_token
+    description: Slack bot token (xoxb-)
+    env_vars: [SLACK_BOT_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+  - name: app_token
+    description: Slack app-level token for Socket Mode (xapp-)
+    env_vars: [SLACK_APP_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+discovery:
+  credentials: [bot_token, app_token]
+endpoints:
+  - host: slack.com
+    port: 443
+    path: /api/**
+    protocol: rest
+    access: read-write
+    enforcement: enforce
+binaries: [/opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14]

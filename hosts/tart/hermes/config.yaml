@@ -1,0 +1,10 @@
+# Hermes config.yaml, copied to /mnt/shared/hermes-home/config.yaml (the
+# sandbox's /opt/data) on every run of hermes-sandbox.service (see ./hermes.nix):
+# this file is the source of truth, edits made from
+# inside Hermes do not survive a restart. No secrets here: the key is read from
+# RELAX_API_KEY, which only holds an OpenShell placeholder in the sandbox.
+model:
+  provider: custom
+  default: Kimi-K25
+  base_url: https://api.relax.ai/v1
+  key_env: RELAX_API_KEY

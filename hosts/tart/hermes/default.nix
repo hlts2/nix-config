@@ -16,6 +16,7 @@
     inputs.disko.nixosModules.disko
     ./disk.nix
     ../../../modules/nixos/openshell
+    ./hermes.nix
   ];
 
   # Apple Silicon guest.

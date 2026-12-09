@@ -108,11 +108,15 @@
     ];
   };
 
-  environment.systemPackages = with pkgs; [
-    curl
-    git
-    vim
-  ];
+  environment.systemPackages =
+    (with pkgs; [
+      curl
+      git
+      vim
+    ])
+    ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
+      pi
+    ]);
 
   # Keep the guest reachable after reboots of the host.
   systemd.services.docker.wantedBy = [ "multi-user.target" ];

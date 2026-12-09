@@ -62,12 +62,16 @@
   };
 
   # System packages
-  environment.systemPackages = with pkgs; [
-    curl
-    git
-    nixos-rebuild-ng
-    wget
-  ];
+  environment.systemPackages =
+    (with pkgs; [
+      curl
+      git
+      nixos-rebuild-ng
+      wget
+    ])
+    ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
+      pi
+    ]);
 
   # Create /etc/zshrc that loads nix-darwin environment
   programs.zsh.enable = true;

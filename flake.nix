@@ -29,6 +29,8 @@
       url = "github:homebrew/homebrew-cask";
       flake = false;
     };
+
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   # Wiring only: every host owns its settings under ./hosts/<name>, and the

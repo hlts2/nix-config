@@ -50,3 +50,31 @@ network_policies:
               path: /**
     binaries:
       - path: /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14
+
+  arxiv:
+    endpoints:
+      - host: export.arxiv.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: { method: GET, path: /api/query }
+      - host: arxiv.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: { method: GET, path: /abs/** }
+          - allow: { method: GET, path: /pdf/** }
+          - allow: { method: GET, path: /html/** }
+          - allow: { method: GET, path: /category_taxonomy }
+      - host: api.semanticscholar.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: { method: GET, path: /graph/v1/** }
+          - allow: { method: POST, path: /recommendations/v1/papers/** }
+    binaries:
+      - path: /usr/bin/curl
+      - path: /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14

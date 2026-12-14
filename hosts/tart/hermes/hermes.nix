@@ -47,7 +47,7 @@ in
       DOCKERFILE = "${./openshell/Dockerfile}";
       POLICY = "${./openshell/policy.yaml}";
       CONFIG = "${./config.yaml}";
-      PROVIDERS = "relax slack";
+      PROVIDERS = "relax slack github";
       # Not secret, but personal (user and channel IDs): kept out of git in
       # /var/lib/hermes-sandbox/settings.env and passed through when set.
       PASS_ENV = "SLACK_ALLOWED_USERS SLACK_HOME_CHANNEL";

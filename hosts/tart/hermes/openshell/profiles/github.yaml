@@ -1,0 +1,35 @@
+# GitHub, adapted from OpenShell's example profile (providers/github.yaml,
+# v0.1.11) with full access, push included: the fine-grained token's
+# repositories and permissions are the limit. git is in the base image; git's
+# git-remote-https helper matches by ancestry.
+id: github
+display_name: GitHub
+description: GitHub API and Git operations
+category: source_control
+credentials:
+  - name: api_token
+    description: GitHub token
+    env_vars: [GITHUB_TOKEN, GH_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+discovery:
+  credentials: [api_token]
+endpoints:
+  - host: api.github.com
+    port: 443
+    protocol: rest
+    access: full
+    enforcement: enforce
+  - host: api.github.com
+    port: 443
+    path: /graphql
+    protocol: graphql
+    access: full
+    enforcement: enforce
+  - host: github.com
+    port: 443
+    protocol: rest
+    access: full
+    enforcement: enforce
+binaries: [/usr/bin/gh, /usr/bin/git]

@@ -63,7 +63,12 @@ openshell provider create --name relax --type relax --credential RELAX_API_KEY
 read -rs SLACK_BOT_TOKEN && export SLACK_BOT_TOKEN
 read -rs SLACK_APP_TOKEN && export SLACK_APP_TOKEN
 openshell provider create --name slack --type slack --credential SLACK_BOT_TOKEN --credential SLACK_APP_TOKEN
+
+read -rs GITHUB_TOKEN && export GITHUB_TOKEN
+openshell provider create --name github --type github --credential GITHUB_TOKEN
 ```
+
+The GitHub token is a fine-grained personal access token with its resource owner set to the account or organization of the repositories, limited to selected repositories. The profile allows reads and writes, push included, so the token's repositories and permissions are what limit the agent.
 
 The profiles must exist before `provider create`; the first start of `hermes-sandbox.service` imports them and then stops with "provider ... is not registered". Non-secret but personal settings (`SLACK_ALLOWED_USERS`, `SLACK_HOME_CHANNEL`) go into `/var/lib/hermes-sandbox/settings.env` as `KEY=value` lines. Then:
 

@@ -2,6 +2,7 @@
 # hermes-sandbox.service (./hermes.nix), which sets:
 #   IMAGE         upstream Hermes image reference
 #   DOCKERFILE    adapts IMAGE to OpenShell, built locally as hermes-openshell
+#   TOOLS         store path whose bin/ is added to the sandbox's PATH
 #   PROFILES_DIR  provider profiles (*.yaml, file name = profile id)
 #   POLICY        sandbox policy
 #   CONFIG        Hermes config.yaml
@@ -48,7 +49,9 @@ install -m 644 "$CONFIG" "$DATA_DIR/config.yaml"
 # shellcheck disable=SC2153 # set by hermes-sandbox.service
 image="hermes-openshell:${IMAGE##*:}"
 echo "building $image from $IMAGE"
-docker build --quiet --build-arg BASE="$IMAGE" -t "$image" - <"$DOCKERFILE" >/dev/null
+# shellcheck disable=SC2153 # set by hermes-sandbox.service
+docker build --quiet --build-arg BASE="$IMAGE" --build-arg TOOLS="$TOOLS" \
+  -t "$image" - <"$DOCKERFILE" >/dev/null
 
 if openshell sandbox get hermes >/dev/null 2>&1; then
   openshell sandbox start hermes >/dev/null 2>&1 || true
@@ -72,7 +75,8 @@ args=(
   --env HERMES_HOME=/opt/data
   --env XDG_RUNTIME_DIR=/tmp/hermes-runtime
   --env HOME=/opt/data
-  --driver-config-json "{\"docker\":{\"mounts\":[{\"type\":\"bind\",\"source\":\"$DATA_DIR\",\"target\":\"/opt/data\",\"read_only\":false}]}}"
+  # /nix/store: the tools in TOOLS (and their dependencies) live there.
+  --driver-config-json "{\"docker\":{\"mounts\":[{\"type\":\"bind\",\"source\":\"$DATA_DIR\",\"target\":\"/opt/data\",\"read_only\":false},{\"type\":\"bind\",\"source\":\"/nix/store\",\"target\":\"/nix/store\",\"read_only\":true}]}}"
 )
 for provider in "${providers[@]}"; do
   args+=(--provider "$provider")

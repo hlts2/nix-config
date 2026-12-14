@@ -7,6 +7,7 @@
 {
   config,
   pkgs,
+  inputs,
   username,
   ...
 }:
@@ -15,6 +16,13 @@ let
   # Bind-mounted as /opt/data (HERMES_HOME): virtiofs from the macmini's
   # ~/tart-shared/hermes-home, so Hermes' state outlives the sandbox and VM.
   dataDir = "/mnt/shared/hermes-home";
+
+  # Coding agents Hermes delegates to, on the sandbox's PATH. The sandbox sees
+  # the VM's /nix/store read-only, so they follow flake.lock like the VM.
+  tools = pkgs.buildEnv {
+    name = "hermes-sandbox-tools";
+    paths = with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [ claude-code ];
+  };
 
   reconcile = pkgs.writeShellApplication {
     name = "hermes-sandbox";
@@ -28,7 +36,10 @@ let
   };
 in
 {
-  local.openshell.bindMountSources = [ dataDir ];
+  local.openshell.bindMountSources = [
+    dataDir
+    "/nix/store"
+  ];
 
   systemd.services.hermes-sandbox = {
     description = "Hermes Agent in an OpenShell sandbox";
@@ -45,9 +56,10 @@ in
       IMAGE = "docker.io/nousresearch/hermes-agent:v1.0.0";
       PROFILES_DIR = "${./openshell/profiles}";
       DOCKERFILE = "${./openshell/Dockerfile}";
+      TOOLS = "${tools}";
       POLICY = "${./openshell/policy.yaml}";
       CONFIG = "${./config.yaml}";
-      PROVIDERS = "relax slack";
+      PROVIDERS = "relax slack claude";
       # Not secret, but personal (user and channel IDs): kept out of git in
       # /var/lib/hermes-sandbox/settings.env and passed through when set.
       PASS_ENV = "SLACK_ALLOWED_USERS SLACK_HOME_CHANNEL";

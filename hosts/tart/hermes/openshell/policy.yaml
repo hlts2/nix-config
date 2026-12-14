@@ -20,6 +20,8 @@ filesystem_policy:
     - /proc
     - /dev/urandom
     - /opt/hermes
+    # The VM's store (read-only bind mount): coding agents, see ../hermes.nix.
+    - /nix/store
   read_write:
     - /opt/data
     - /tmp

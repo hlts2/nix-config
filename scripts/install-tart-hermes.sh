@@ -91,8 +91,7 @@ builder_ssh "test -b /dev/vdb" || die "the target disk did not show up as /dev/v
 # ------------------------------------------------------------------ provision
 log "Installing Nix in the builder"
 builder_ssh 'command -v nix >/dev/null 2>&1 || test -x /nix/var/nix/profiles/default/bin/nix || \
-  curl --proto "=https" --tlsv1.2 -sSfL https://install.determinate.systems/nix | \
-  sh -s -- install linux --no-confirm --init systemd'
+  curl --proto "=https" --tlsv1.2 -sSfL https://nixos.org/nix/install | sh -s -- --daemon --yes'
 
 log "Copying the flake to the builder"
 tar -C "$FLAKE_DIR" --exclude .git --exclude .direnv --exclude result -czf - . |

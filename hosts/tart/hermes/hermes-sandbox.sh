@@ -16,6 +16,25 @@ read -ra providers <<<"$PROVIDERS"
 # shellcheck disable=SC2153 # set by hermes-sandbox.service
 read -ra pass_env <<<"$PASS_ENV"
 
+# Hermes strips GITHUB_TOKEN and GH_TOKEN from the commands it runs, so store
+# the github provider's placeholder as gh's login in /opt/data and make gh
+# git's credential helper. The placeholder belongs to the sandbox, so this runs
+# on every start; gh refuses to store a login while GITHUB_TOKEN is set.
+gh_login() {
+  local tries=0
+  until openshell sandbox exec -n hermes -- true >/dev/null 2>&1; do
+    tries=$((tries + 1))
+    if [ "$tries" -ge 150 ]; then
+      echo "sandbox hermes is not ready; gh is not logged in" >&2
+      return 1
+    fi
+    sleep 2
+  done
+  echo "logging gh in to GitHub"
+  openshell sandbox exec -n hermes -- sh -c \
+    'printenv GITHUB_TOKEN | env -u GITHUB_TOKEN -u GH_TOKEN /usr/bin/gh auth login --with-token && /usr/bin/gh auth setup-git'
+}
+
 echo "waiting for the OpenShell gateway"
 until curl -sf http://127.0.0.1:8081/readyz >/dev/null; do sleep 2; done
 openshell gateway add http://127.0.0.1:8080 --name openshell-docker >/dev/null 2>&1 || true
@@ -55,6 +74,7 @@ if openshell sandbox get hermes >/dev/null 2>&1; then
   # Only network_policies apply live; filesystem/process changes, a new image
   # or a new config.yaml need the sandbox to be recreated.
   openshell policy set hermes --policy "$POLICY" --wait
+  gh_login
   exit 0
 fi
 
@@ -88,3 +108,4 @@ done
 # it and start the gateway from the venv directly.
 echo "creating sandbox hermes from $image"
 openshell sandbox create "${args[@]}" -- /opt/hermes/.venv/bin/hermes gateway run
+gh_login

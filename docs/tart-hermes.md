@@ -82,14 +82,7 @@ journalctl -u hermes-sandbox -f
 openshell sandbox get hermes
 ```
 
-Hermes strips `GITHUB_TOKEN` and `GH_TOKEN` from the commands it runs, so `gh` and git need a stored login in Hermes' home instead. Once the sandbox is up, log `gh` in with the token placeholder (`gh` refuses to store a login while `GITHUB_TOKEN` is set) and make it git's credential helper:
-
-```bash
-openshell sandbox exec -n hermes -- sh -c 'printenv GITHUB_TOKEN | env -u GITHUB_TOKEN -u GH_TOKEN /usr/bin/gh auth login --with-token && env -u GITHUB_TOKEN -u GH_TOKEN /usr/bin/gh auth status'
-openshell sandbox exec -n hermes -- /usr/bin/gh auth setup-git
-```
-
-Both land in `/opt/data` (`.config/gh/hosts.yml`, `.gitconfig`). The stored value is the placeholder, not the token, and it belongs to this sandbox: log in again after recreating the sandbox or updating the `github` provider. `setup-git` only needs to run once.
+Hermes strips `GITHUB_TOKEN` and `GH_TOKEN` from the commands it runs, so `gh` and git need a stored login in Hermes' home instead. `hermes-sandbox.service` logs `gh` in with the token placeholder and makes it git's credential helper on every run, once the sandbox is up; both land in `/opt/data` (`.config/gh/hosts.yml`, `.gitconfig`). The stored value is the placeholder, not the token, and it belongs to the sandbox. After `openshell provider update github`, run `sudo systemctl restart hermes-sandbox` to log in again; check with `openshell sandbox exec -n hermes -- sh -c 'env -u GITHUB_TOKEN -u GH_TOKEN /usr/bin/gh auth status'`.
 
 ### Changing it
 

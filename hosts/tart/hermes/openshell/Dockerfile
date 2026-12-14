@@ -19,6 +19,16 @@ RUN install -d -m 0755 /etc/apt/keyrings \
  && apt-get install -y --no-install-recommends claude-code \
  && rm -rf /var/lib/apt/lists/*
 ENV DISABLE_AUTOUPDATER=1
+# GitHub CLI from GitHub's apt repository, for the github provider (git is in
+# the base image). Cached like the layer above.
+RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+      -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+ && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+ && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+      >/etc/apt/sources.list.d/github-cli.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends gh \
+ && rm -rf /var/lib/apt/lists/*
 # The image's hermes user; must match process.run_as_user in policy.yaml.
 USER 10000:10000
 # OpenShell-managed workspace. Hermes' state is in /opt/data (bind mount).

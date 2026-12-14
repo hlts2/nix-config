@@ -1,7 +1,7 @@
 # GitHub, adapted from OpenShell's example profile (providers/github.yaml,
 # v0.1.11) with full access, push included: the fine-grained token's
-# repositories and permissions are the limit. git is in the base image; git's
-# git-remote-https helper matches by ancestry.
+# repositories and permissions are the limit. gh comes from ../Dockerfile, git
+from the base image; git's git-remote-https helper matches by ancestry.
 id: github
 display_name: GitHub
 description: GitHub API and Git operations

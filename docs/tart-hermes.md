@@ -68,7 +68,7 @@ read -rs GITHUB_TOKEN && export GITHUB_TOKEN
 openshell provider create --name github --type github --credential GITHUB_TOKEN
 ```
 
-The GitHub token is a fine-grained personal access token with its resource owner set to the account or organization of the repositories, limited to selected repositories. The profile allows reads and writes, push included, so the token's repositories and permissions are what limit the agent.
+The GitHub token is a fine-grained personal access token with its resource owner set to the account or organization of the repositories, limited to selected repositories. The profile allows reads and writes, push included, so the token's repositories and permissions are what limit the agent. Git uses `gh` as its credential helper; set it up once, after the sandbox is created (it is written to `/opt/data/.gitconfig` and survives a new sandbox): `openshell sandbox exec -n hermes -- /usr/bin/gh auth setup-git`.
 
 The profiles must exist before `provider create`; the first start of `hermes-sandbox.service` imports them and then stops with "provider ... is not registered". Non-secret but personal settings (`SLACK_ALLOWED_USERS`, `SLACK_HOME_CHANNEL`) go into `/var/lib/hermes-sandbox/settings.env` as `KEY=value` lines. Then:
 

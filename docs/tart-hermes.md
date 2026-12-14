@@ -68,7 +68,7 @@ read -rs GITHUB_TOKEN && export GITHUB_TOKEN
 openshell provider create --name github --type github --credential GITHUB_TOKEN
 ```
 
-The GitHub token is a fine-grained personal access token with its resource owner set to the account or organization of the repositories, limited to selected repositories. The profile allows reads and writes, push included, so the token's repositories and permissions are what limit the agent. Git uses `gh` as its credential helper; set it up once, after the sandbox is created (it is written to `/opt/data/.gitconfig` and survives a new sandbox): `openshell sandbox exec -n hermes -- /usr/bin/gh auth setup-git`.
+The GitHub token is a fine-grained personal access token with its resource owner set to the account or organization of the repositories, limited to selected repositories. The profile allows reads and writes, push included, so the token's repositories and permissions are what limit the agent.
 
 The profiles must exist before `provider create`; the first start of `hermes-sandbox.service` imports them and then stops with "provider ... is not registered". Non-secret but personal settings (`SLACK_ALLOWED_USERS`, `SLACK_HOME_CHANNEL`) go into `/var/lib/hermes-sandbox/settings.env` as `KEY=value` lines. Then:
 
@@ -77,6 +77,15 @@ sudo systemctl restart hermes-sandbox
 journalctl -u hermes-sandbox -f
 openshell sandbox get hermes
 ```
+
+Hermes strips `GITHUB_TOKEN` and `GH_TOKEN` from the commands it runs, so `gh` and git need a stored login in Hermes' home instead. Once the sandbox is up, log `gh` in with the token placeholder (`gh` refuses to store a login while `GITHUB_TOKEN` is set) and make it git's credential helper:
+
+```bash
+openshell sandbox exec -n hermes -- sh -c 'printenv GITHUB_TOKEN | env -u GITHUB_TOKEN -u GH_TOKEN /usr/bin/gh auth login --with-token && env -u GITHUB_TOKEN -u GH_TOKEN /usr/bin/gh auth status'
+openshell sandbox exec -n hermes -- /usr/bin/gh auth setup-git
+```
+
+Both land in `/opt/data` (`.config/gh/hosts.yml`, `.gitconfig`). The stored value is the placeholder, not the token, and it belongs to this sandbox: log in again after recreating the sandbox or updating the `github` provider. `setup-git` only needs to run once.
 
 ### Changing it
 

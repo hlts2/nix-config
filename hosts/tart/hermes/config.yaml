@@ -10,7 +10,7 @@ model:
   key_env: RELAX_API_KEY
 
 agent:
-  reasoning_effort: high
+  reasoning_effort: medium
 
 terminal:
   backend: local

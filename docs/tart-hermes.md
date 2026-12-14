@@ -63,10 +63,6 @@ openshell provider create --name relax --type relax --credential RELAX_API_KEY
 read -rs SLACK_BOT_TOKEN && export SLACK_BOT_TOKEN
 read -rs SLACK_APP_TOKEN && export SLACK_APP_TOKEN
 openshell provider create --name slack --type slack --credential SLACK_BOT_TOKEN --credential SLACK_APP_TOKEN
-
-# Claude subscription token: run `claude setup-token` anywhere, then type it here
-read -rs CLAUDE_CODE_OAUTH_TOKEN && export CLAUDE_CODE_OAUTH_TOKEN
-openshell provider create --name claude --type claude-code --credential CLAUDE_CODE_OAUTH_TOKEN
 ```
 
 The profiles must exist before `provider create`; the first start of `hermes-sandbox.service` imports them and then stops with "provider ... is not registered". Non-secret but personal settings (`SLACK_ALLOWED_USERS`, `SLACK_HOME_CHANNEL`) go into `/var/lib/hermes-sandbox/settings.env` as `KEY=value` lines. Then:

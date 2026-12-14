@@ -66,6 +66,10 @@ openshell provider create --name slack --type slack --credential SLACK_BOT_TOKEN
 
 read -rs GITHUB_TOKEN && export GITHUB_TOKEN
 openshell provider create --name github --type github --credential GITHUB_TOKEN
+
+# Claude subscription token: run `claude setup-token` anywhere, then type it here
+read -rs CLAUDE_CODE_OAUTH_TOKEN && export CLAUDE_CODE_OAUTH_TOKEN
+openshell provider create --name claude --type claude-code --credential CLAUDE_CODE_OAUTH_TOKEN
 ```
 
 The GitHub token is a fine-grained personal access token with its resource owner set to the account or organization of the repositories, limited to selected repositories. The profile allows reads and writes, push included, so the token's repositories and permissions are what limit the agent.

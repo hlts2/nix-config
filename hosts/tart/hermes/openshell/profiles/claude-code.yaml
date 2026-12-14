@@ -1,0 +1,37 @@
+# Claude Code, based on OpenShell's providers/claude-code.yaml (v0.1.11).
+# /usr/bin/claude is the binary itself (claude-code deb, see ../Dockerfile).
+id: claude-code
+display_name: Claude Code
+description: Claude Code CLI
+category: agent
+inference_capable: true
+# Claude subscription instead of an API key: a long-lived OAuth token from
+# `claude setup-token`, sent as a bearer token. Hermes passes this variable
+# through to the commands it runs, so Hermes-spawned claude gets it too.
+credentials:
+  - name: oauth_token
+    description: Claude subscription OAuth token from `claude setup-token`
+    env_vars: [CLAUDE_CODE_OAUTH_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+discovery:
+  credentials: [oauth_token]
+endpoints:
+  - host: api.anthropic.com
+    port: 443
+    protocol: rest
+    access: read-write
+    enforcement: enforce
+  # Telemetry and error reporting.
+  - host: statsig.anthropic.com
+    port: 443
+    protocol: rest
+    access: read-write
+    enforcement: enforce
+  - host: sentry.io
+    port: 443
+    protocol: rest
+    access: read-write
+    enforcement: enforce
+binaries: [/usr/bin/claude]

@@ -61,7 +61,7 @@
     };
   };
 
-  launchd.users.agents.rex-server = {
+  launchd.user.agents.rex-server = {
     serviceConfig = {
       ProgramArguments = [
         "/opt/homebrew/bin/rex"

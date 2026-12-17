@@ -13,8 +13,10 @@ in
   imports = [
     ../../modules/darwin/homebrew.nix
     ../../modules/darwin/tart.nix
-    ../../modules/home/helix.nix
   ];
+
+  # Helix trial on this host only; it is a home-manager module, not a nix-darwin one.
+  home-manager.users.${username}.imports = [ ../../modules/home/helix.nix ];
 
   # Apple Silicon.
   nixpkgs.hostPlatform = "aarch64-darwin";

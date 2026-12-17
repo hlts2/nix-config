@@ -57,7 +57,7 @@
           useGlobalPkgs = true;
           useUserPackages = true;
           users.${username} = import ./modules/home;
-          home-manager.backupFileExtension = "backup";
+          backupFileExtension = "backup";
           extraSpecialArgs = specialArgs;
         };
       };

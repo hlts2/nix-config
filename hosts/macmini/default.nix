@@ -68,6 +68,7 @@
         "server"
         "run"
         "--tailscale"
+        "--tailscale-hostname=macmini-rex"
       ];
       RunAtLoad = true;
       KeepAlive = true;

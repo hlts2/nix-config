@@ -36,12 +36,12 @@
   # Wiring only: every host owns its settings under ./hosts/<name>, and the
   # reusable implementations live under ./modules/<platform>.
   outputs =
-    {
+    inputs@{
       self,
       nixpkgs,
       nix-darwin,
       ...
-    }@inputs:
+    }:
     let
       username = "hlts2";
       specialArgs = { inherit inputs username; };
@@ -84,7 +84,9 @@
       # Same layout as hosts/tart/hermes/disk.nix, but with the device overridable so
       # provisioning can target the disk as seen from the builder VM:
       #   disko --flake .#tart-hermes --argstr device /dev/vdb
-      diskoConfigurations.tart-hermes = import ./hosts/tart/hermes/disk.nix;
+      diskoConfigurations = {
+        tart-hermes = import ./hosts/tart/hermes/disk.nix;
+      };
 
       # macOS (Darwin). The platform comes from hosts/macmini/default.nix.
       darwinConfigurations = {

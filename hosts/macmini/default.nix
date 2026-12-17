@@ -61,6 +61,20 @@
     };
   };
 
+  launchd.users.agents.rex-server = {
+    serviceConfig = {
+      ProgramArguments = [
+        "/opt/homebrew/bin/rex"
+        "server"
+        "run"
+      ];
+      RunAtLoad = true;
+      KeepAlive = true;
+      StandardOutPath = "/tmp/rex-server.log";
+      StandardErrorPath = "/tmp/rex-server.log";
+    };
+  };
+
   # System packages
   environment.systemPackages =
     (with pkgs; [

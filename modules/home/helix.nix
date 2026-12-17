@@ -99,10 +99,9 @@ in
         # clipboard=unnamedplus: yank and paste go through the system clipboard.
         default-yank-register = "+";
 
-        # modes.nvim turns cursorline on and tints the mode; lualine colours
-        # the mode section.
         cursorline = true;
         color-modes = true;
+        true-color = true;
 
         # completeopt=menuone,noselect,noinsert: nothing is inserted until an
         # item is accepted. nvim-cmp asks the LSP from the first character and

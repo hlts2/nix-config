@@ -167,6 +167,15 @@ in
     "rex-app"
   ];
 
+  nixpkgs.config.allowUnfreePredicate =
+    pkg:
+    builtins.elem (lib.getName pkg) [
+      "1password-cli"
+      # Functional Source License; the package is just the upstream binary.
+      "tart"
+    ];
+  programs._1password.enable = true;
+
   # User configuration
   users.users.${username} = {
     home = "/Users/${username}";
@@ -219,13 +228,4 @@ in
 
   # Security
   security.pam.services.sudo_local.touchIdAuth = true;
-
-  nixpkgs.config.allowUnfreePredicate =
-    pkg:
-    builtins.elem (lib.getName pkg) [
-      "1password-cli"
-      # Functional Source License; the package is just the upstream binary.
-      "tart"
-    ];
-  programs._1password.enable = true;
 }

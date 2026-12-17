@@ -47,13 +47,31 @@
       specialArgs = { inherit inputs username; };
       darwinSystem = "aarch64-darwin";
       darwinPkgs = nixpkgs.legacyPackages.${darwinSystem};
+
+      # Home Manager settings shared by every host that uses it. The platform's
+      # home-manager module is chosen next to it in each system's module list:
+      # it cannot be picked inside a module from pkgs, because imports are
+      # resolved before pkgs exists.
+      homeManager = {
+        home-manager = {
+          useGlobalPkgs = true;
+          useUserPackages = true;
+          users.${username} = import ./modules/home;
+          home-manager.backupFileExtension = "backup";
+          extraSpecialArgs = specialArgs;
+        };
+      };
     in
     {
       # NixOS (Linux). The platform comes from each host.
       nixosConfigurations = {
         x1 = nixpkgs.lib.nixosSystem {
           inherit specialArgs;
-          modules = [ ./hosts/x1 ];
+          modules = [
+            ./hosts/x1
+            inputs.home-manager.nixosModules.home-manager
+            homeManager
+          ];
         };
 
         # Guest running inside tart on macmini (see docs/tart-hermes.md).
@@ -72,7 +90,11 @@
       darwinConfigurations = {
         macmini = nix-darwin.lib.darwinSystem {
           inherit specialArgs;
-          modules = [ ./hosts/macmini ];
+          modules = [
+            ./hosts/macmini
+            inputs.home-manager.darwinModules.home-manager
+            homeManager
+          ];
         };
       };
 

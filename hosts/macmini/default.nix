@@ -11,7 +11,6 @@ let
 in
 {
   imports = [
-    ../../modules/darwin/home-manager.nix
     ../../modules/darwin/homebrew.nix
     ../../modules/darwin/tart.nix
   ];

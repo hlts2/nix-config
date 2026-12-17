@@ -67,6 +67,7 @@
         "/opt/homebrew/bin/rex"
         "server"
         "run"
+        "--tailscale"
       ];
       RunAtLoad = true;
       KeepAlive = true;

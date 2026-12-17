@@ -192,8 +192,15 @@ in
         };
       };
 
-      # nvim-cmp <C-Space>. Helix's own key is C-x.
-      keys.insert.C-space = "completion";
+      keys.insert = {
+        # nvim-cmp <C-Space>. Helix's own key is C-x.
+        C-space = "completion";
+        # Leave insert mode with C-c, as in Vim.
+        C-c = "normal_mode";
+      };
+
+      # Leave select (visual) mode with C-c, as in Vim.
+      keys.select.C-c = "normal_mode";
     };
 
     # modes.nvim: insert and visual tint the cursor. nvim: its copy/delete

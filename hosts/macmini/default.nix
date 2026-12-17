@@ -13,6 +13,7 @@ in
   imports = [
     ../../modules/darwin/homebrew.nix
     ../../modules/darwin/tart.nix
+    ../../modules/home/helix.nix
   ];
 
   # Apple Silicon.

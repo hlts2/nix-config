@@ -6,7 +6,9 @@
   username,
   ...
 }:
-
+let
+  hostName = "macmini";
+in
 {
   imports = [
     ../../modules/darwin/home-manager.nix
@@ -41,8 +43,8 @@
 
   # Stable identity for SSH / Bonjour.
   networking = {
-    hostName = "macmini";
-    computerName = "macmini";
+    inherit hostName;
+    computerName = hostName;
   };
 
   # Auto-login starts the user session (so OrbStack containers recover
@@ -68,7 +70,7 @@
         "server"
         "run"
         "--tailscale"
-        "--tailscale-hostname=macmini-rex"
+        "--tailscale-hostname=${hostName}-rex"
       ];
       RunAtLoad = true;
       KeepAlive = true;

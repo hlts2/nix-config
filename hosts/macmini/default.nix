@@ -146,6 +146,7 @@
     # "google-chrome"
     "orbstack"
     "ghostty"
+    "rex-app"
   ];
 
   # User configuration

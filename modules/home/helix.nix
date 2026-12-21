@@ -77,6 +77,7 @@ in
       helm-ls
       lua-language-server
       nil
+      nixd
       nixfmt
       ruff
       sql-formatter
@@ -175,6 +176,19 @@ in
         C-j = "jump_view_down";
         C-k = "jump_view_up";
         C-l = "jump_view_right";
+
+        # yazi.nvim <C-n>: Yazi as a file picker, from the Yazi docs
+        # (https://yazi-rs.github.io/docs/tips/, "File tree picker in Helix"). The escape
+        # sequence restores Helix's alternate screen after Yazi exits.
+        C-n = [
+          ":sh rm -f /tmp/helix-yazi-chooser"
+          ":insert-output ${pkgs.yazi}/bin/yazi \"%{buffer_name}\" --chooser-file=/tmp/helix-yazi-chooser"
+          ":sh printf \"\\x1b[?1049h\\x1b[?2004h\" > /dev/tty"
+          ":open %sh{cat /tmp/helix-yazi-chooser}"
+          ":redraw"
+          ":set mouse false"
+          ":set mouse true"
+        ];
 
         # Telescope <leader>f*. Helix's own space f (file picker) moves to
         # space f f; everything else here is also on its native key.
@@ -334,12 +348,16 @@ in
         }
         {
           name = "nix";
-          # nil_ls root markers; nvim did not run nixd.
+          # nil_ls root markers. nil and nixd both run, as in nvim (also
+          # Helix's default list).
           roots = [
             "flake.nix"
             "default.nix"
           ];
-          language-servers = [ "nil" ];
+          language-servers = [
+            "nil"
+            "nixd"
+          ];
           formatter.command = "nixfmt";
           auto-format = true;
         }

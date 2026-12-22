@@ -4,12 +4,27 @@ A headless Ubuntu 24.04 VM under tart on the macmini, used to run [NemoHermes](h
 
 | Item | Value |
 |---|---|
-| Started by the host | `local.tart.vms.tart-ubuntu` in `hosts/macmini/default.nix` (`modules/darwin/tart.nix`) |
+| Started by the host | `local.tart.vms.tart-ubuntu` in `hosts/macmini/default.nix` (`modules/darwin/virtualisation/tart.nix`); not declared at the moment, see below |
 | Image | `ghcr.io/cirruslabs/ubuntu:24.04`, cloned by the LaunchAgent on first start |
 | Configuration | by hand, inside the guest (this file); not managed by Nix |
 | Network | bridged on `en0` |
 
 The guest is not a NixOS host on purpose: the NemoClaw installer assumes `apt-get`, and Ubuntu 24.04 is the only Linux distribution NemoClaw validates. NemoClaw is alpha (early preview), and arm64 is only validated on DGX Spark/Station, so treat this VM as an experiment.
+
+## 0. Declare the VM
+
+The VM is not part of the configuration right now. To bring it back, add it next to `vms.tart-hermes` in `hosts/macmini/default.nix`:
+
+```nix
+local.tart.vms.tart-ubuntu = {
+  image = "ghcr.io/cirruslabs/ubuntu:24.04";
+  cpu = 4;
+  memory = 8192;
+  diskSize = 50;
+  net = "bridged";
+  bridgedInterface = "en0";
+};
+```
 
 ## 1. Lock down the stock image
 

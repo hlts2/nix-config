@@ -1,4 +1,4 @@
-# Provision the tart NixOS guest on macmini, unattended.
+# Provision a tart NixOS guest on the Mac that runs it, unattended.
 #
 # Apple's Virtualization.framework never recovers from an in-guest kexec, so the
 # standard nixos-anywhere bootstrap hangs right after the jump, and tart exposes
@@ -11,29 +11,38 @@
 # drive. Nothing has to be typed anywhere and the target VM is never booted
 # until it already contains NixOS.
 #
-#   DISK_SIZE=50 ./scripts/install-tart-hermes.sh
-
-VM_NAME="${VM_NAME:-tart-hermes}"
-ATTR="${ATTR:-tart-hermes}"
-BUILDER_NAME="${BUILDER_NAME:-${VM_NAME}-builder}"
-BUILDER_IMAGE="${BUILDER_IMAGE:-ghcr.io/cirruslabs/ubuntu:latest}"
-BUILDER_USER="${BUILDER_USER:-admin}"
-BUILDER_PASSWORD="${BUILDER_PASSWORD:-admin}"
-BUILDER_CPU="${BUILDER_CPU:-4}"
-BUILDER_MEMORY="${BUILDER_MEMORY:-8192}"
-CPU="${CPU:-4}"
-MEMORY="${MEMORY:-8192}"
-DISK_SIZE="${DISK_SIZE:-30}"
-FLAKE_DIR="${FLAKE_DIR:-$PWD}"
-export TART_HOME="${TART_HOME:-$HOME/.tart}"
-
-SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5)
+#   nix run .#install-tart-guest <name>
+#
+# <name> is both the tart VM and the nixosConfigurations attribute. Its
+# hardware comes from the macmini's `local.tart.vms`, which the flake passes in
+# as JSON through VMS.
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() {
   echo "$*" >&2
   exit 1
 }
+
+[[ $# -eq 1 ]] || die "usage: install-tart-guest <name>"
+VM_NAME="$1"
+ATTR="$VM_NAME"
+
+vm="$(jq -e --arg name "$VM_NAME" '.[$name]' <<<"$VMS")" ||
+  die "'$VM_NAME' is not in local.tart.vms of hosts/macmini"
+CPU="$(jq -r .cpu <<<"$vm")"
+MEMORY="$(jq -r .memory <<<"$vm")"
+DISK_SIZE="$(jq -r .diskSize <<<"$vm")"
+
+BUILDER_NAME="${BUILDER_NAME:-${VM_NAME}-builder}"
+BUILDER_IMAGE="${BUILDER_IMAGE:-ghcr.io/cirruslabs/ubuntu:latest}"
+BUILDER_USER="${BUILDER_USER:-admin}"
+BUILDER_PASSWORD="${BUILDER_PASSWORD:-admin}"
+BUILDER_CPU="${BUILDER_CPU:-4}"
+BUILDER_MEMORY="${BUILDER_MEMORY:-8192}"
+FLAKE_DIR="${FLAKE_DIR:-$PWD}"
+export TART_HOME="${TART_HOME:-$HOME/.tart}"
+
+SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5)
 
 command -v tart >/dev/null || die "tart is not in PATH"
 [[ -f "$FLAKE_DIR/flake.nix" ]] || die "no flake.nix in $FLAKE_DIR (set FLAKE_DIR)"

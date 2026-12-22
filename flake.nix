@@ -33,26 +33,22 @@
     llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
-  # Wiring only: every host owns its settings under ./hosts/<name>, and the
-  # reusable implementations live under ./modules/<platform>.
+  # Every host owns its settings under ./hosts/<name>; the reusable parts live
+  # under ./modules/<platform>.
   outputs =
     inputs@{
       self,
       nixpkgs,
       nix-darwin,
+      home-manager,
       ...
     }:
     let
       username = "hlts2";
       specialArgs = { inherit inputs username; };
-      darwinSystem = "aarch64-darwin";
-      darwinPkgs = nixpkgs.legacyPackages.${darwinSystem};
 
-      # Home Manager settings shared by every host that uses it. The platform's
-      # home-manager module is chosen next to it in each system's module list:
-      # it cannot be picked inside a module from pkgs, because imports are
-      # resolved before pkgs exists.
-      homeManager = {
+      # User environment (./modules/home), for the hosts that list it.
+      home = {
         home-manager = {
           useGlobalPkgs = true;
           useUserPackages = true;
@@ -61,60 +57,67 @@
           extraSpecialArgs = specialArgs;
         };
       };
+
+      linuxX86 = nixpkgs.legacyPackages.x86_64-linux;
+      linuxArm = nixpkgs.legacyPackages.aarch64-linux;
+      darwin = nixpkgs.legacyPackages.aarch64-darwin;
     in
     {
-      # NixOS (Linux). The platform comes from each host.
-      nixosConfigurations = {
-        x1 = nixpkgs.lib.nixosSystem {
-          inherit specialArgs;
-          modules = [
-            ./hosts/x1
-            inputs.home-manager.nixosModules.home-manager
-            homeManager
-          ];
-        };
+      nixosConfigurations.x1 = nixpkgs.lib.nixosSystem {
+        inherit specialArgs;
+        modules = [
+          ./hosts/x1
+          ./modules/nixos
+          home-manager.nixosModules.home-manager
+          home
+        ];
+      };
 
-        # Guest running inside tart on macmini (see docs/tart-hermes.md).
-        tart-hermes = nixpkgs.lib.nixosSystem {
-          inherit specialArgs;
-          modules = [ ./hosts/tart/hermes ];
-        };
+      # Guest running inside tart on macmini (see docs/tart-hermes.md).
+      nixosConfigurations.tart-hermes = nixpkgs.lib.nixosSystem {
+        inherit specialArgs;
+        modules = [
+          ./hosts/tart/hermes
+          ./modules/nixos
+        ];
+      };
+
+      darwinConfigurations.macmini = nix-darwin.lib.darwinSystem {
+        inherit specialArgs;
+        modules = [
+          ./hosts/macmini
+          ./modules/darwin
+          home-manager.darwinModules.home-manager
+          home
+        ];
       };
 
       # Same layout as hosts/tart/hermes/disk.nix, but with the device overridable so
       # provisioning can target the disk as seen from the builder VM:
       #   disko --flake .#tart-hermes --argstr device /dev/vdb
-      diskoConfigurations = {
-        tart-hermes = import ./hosts/tart/hermes/disk.nix;
-      };
+      diskoConfigurations.tart-hermes = import ./hosts/tart/hermes/disk.nix;
 
-      # macOS (Darwin). The platform comes from hosts/macmini/default.nix.
-      darwinConfigurations = {
-        macmini = nix-darwin.lib.darwinSystem {
-          inherit specialArgs;
-          modules = [
-            ./hosts/macmini
-            inputs.home-manager.darwinModules.home-manager
-            homeManager
-          ];
-        };
-      };
+      packages.x86_64-linux.openshell = linuxX86.callPackage ./pkgs/openshell.nix { };
+      packages.aarch64-linux.openshell = linuxArm.callPackage ./pkgs/openshell.nix { };
 
-      # One-shot provisioning of the tart guest: seed image -> kexec -> disko ->
-      # hosts/tart/hermes. See docs/tart-hermes.md.
-      packages.${darwinSystem}.install-tart-hermes = darwinPkgs.writeShellApplication {
-        name = "install-tart-hermes";
-        runtimeInputs = with darwinPkgs; [
+      # Installs a tart guest once, see docs/tart-hermes.md.
+      packages.aarch64-darwin.install-tart-guest = darwin.writeShellApplication {
+        name = "install-tart-guest";
+        runtimeInputs = with darwin; [
           curl
+          jq
           openssh
           sshpass
         ];
-        text = builtins.readFile ./scripts/install-tart-hermes.sh;
+        runtimeEnv.VMS = builtins.toJSON self.darwinConfigurations.macmini.config.local.tart.vms;
+        text = builtins.readFile ./scripts/install-tart-guest.sh;
       };
 
-      apps.${darwinSystem}.install-tart-hermes = {
-        type = "app";
-        program = "${self.packages.${darwinSystem}.install-tart-hermes}/bin/install-tart-hermes";
-      };
+      formatter.x86_64-linux = linuxX86.nixfmt-tree;
+      formatter.aarch64-linux = linuxArm.nixfmt-tree;
+      formatter.aarch64-darwin = darwin.nixfmt-tree;
+
+      # `nix flake check` evaluates the NixOS hosts by itself, but not macOS ones.
+      checks.aarch64-darwin.macmini = self.darwinConfigurations.macmini.system;
     };
 }

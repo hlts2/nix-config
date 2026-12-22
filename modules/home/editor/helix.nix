@@ -2,6 +2,8 @@
 # (nvim/, branch feat/add-setup) as far as Helix allows. Neovim stays the
 # default editor; this only adds `hx` next to it.
 #
+# Opt-in: nothing here applies until a host sets `programs.helix.enable`.
+#
 # Mapping rule: Helix-native keys are kept wherever they already cover an nvim
 # mapping, and a key is only rebound when that does not drop a native command
 # from the keymap. Where Helix has no equivalent, a short "nvim:" comment says
@@ -60,8 +62,6 @@ let
 in
 {
   programs.helix = {
-    enable = true;
-
     # Replaces mason.nvim + mason-tool-installer: these are on hx's PATH only.
     # The wrapper appends them to PATH, so a project's own copy (direnv,
     # node_modules/.bin on PATH) still wins.

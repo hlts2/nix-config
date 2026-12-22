@@ -73,6 +73,16 @@
         ];
       };
 
+      nixosConfigurations.dev = nixpkgs.lib.nixosSystem {
+        inherit specialArgs;
+        modules = [
+          ./hosts/dev
+          ./modules/nixos
+          home-manager.nixosModules.home-manager
+          home
+        ];
+      };
+
       # Guest running inside tart on macmini (see docs/tart-hermes.md).
       nixosConfigurations.tart-hermes = nixpkgs.lib.nixosSystem {
         inherit specialArgs;

@@ -9,7 +9,7 @@ NixOS and macOS (nix-darwin) configuration for hlts2, with Home Manager for the 
 
 | Host | Platform | Role | Apply |
 |---|---|---|---|
-| `x1` | NixOS, `x86_64-linux` | GNOME laptop | `sudo nixos-rebuild switch --flake .#x1` |
+| `x1` | NixOS, `x86_64-linux` |  | `sudo nixos-rebuild switch --flake .#x1` |
 | `macmini` | nix-darwin, `aarch64-darwin` | headless server, runs the tart VMs | `darwin-rebuild switch --flake .#macmini` |
 | `tart-hermes` | NixOS, `aarch64-linux` | tart guest on `macmini`, see [docs/tart-hermes.md](docs/tart-hermes.md) | `nixos-rebuild switch --flake .#tart-hermes --target-host hlts2@<address> --build-host hlts2@<address> --use-remote-sudo` |
 

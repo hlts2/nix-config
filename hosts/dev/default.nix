@@ -20,7 +20,7 @@
 
     # 3D acceleration.
     qemu.options = [
-      "-device virtio-vga-gl"
+      "-device virtio-vga-gl,grab-on-hover=on"
       "-display gtk,gl=on"
     ];
 

@@ -1,3 +1,6 @@
+[shell]
+setup_wizard_enabled = false
+
 [theme]
 builtin = "Ayu"
 source = "builtin"

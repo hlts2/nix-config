@@ -21,7 +21,7 @@
     # 3D acceleration.
     qemu.options = [
       "-device virtio-vga-gl"
-      "-display gtk,gl=on,grab-on-hover=on"
+      "-display gtk,gl=on"
     ];
 
     # Outside NixOS, QEMU does not find the GPU driver by itself.

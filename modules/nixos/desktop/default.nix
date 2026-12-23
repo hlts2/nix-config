@@ -6,6 +6,7 @@
     ./audio.nix
     ./niri.nix
     ./printing.nix
+    ./input-method.nix
   ];
 
   options.local.desktop.enable = lib.mkEnableOption "the graphical desktop";

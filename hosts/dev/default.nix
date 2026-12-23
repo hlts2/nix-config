@@ -49,5 +49,11 @@
     initialPassword = "test"; # Throwaway VM, not a real password.
   };
 
+  home-manager.users.${username} = {
+    local = {
+      kubernetes.enable = true;
+    };
+  };
+
   system.stateVersion = "25.11";
 }

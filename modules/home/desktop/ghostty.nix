@@ -3,7 +3,6 @@
 {
   programs.ghostty = {
     enable = true;
-    enableZshIntegration = true;
     # On macOS the app comes from the Homebrew cask.
     package = if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.ghostty;
 

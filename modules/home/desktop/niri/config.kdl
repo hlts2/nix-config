@@ -124,16 +124,14 @@ binds {
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Alt+Return { spawn "ghostty"; }
-    Alt+D      { spawn "fuzzel"; }
-    Alt+Shift+D { spawn "nwg-drawer"; }
+    Alt+D      { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Alt+F1     { spawn "noctalia" "msg" "session" "lock"; }
 
     // Notification history toggle (matches sway).
     Alt+Shift+N { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
 
     // App shortcuts (matches sway).
-    Alt+E { spawn "thunar"; }
-    Alt+T { spawn "mousepad"; }
+    Alt+E { spawn "nautilus"; }
 
     // Clipboard manager via cliphist + fuzzel (matches sway).
     Alt+Ctrl+V { spawn "sh" "-c" "cliphist list | fuzzel -d -w 90 -l 30 -p 'Select an entry to copy it to your clipboard buffer:' | cliphist decode | wl-copy"; }
@@ -151,14 +149,14 @@ binds {
     XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
 
     // Media player controls (matches sway).
-    XF86AudioPlay  allow-when-locked=true { spawn "playerctl" "play"; }
-    XF86AudioPause allow-when-locked=true { spawn "playerctl" "pause"; }
-    XF86AudioNext  allow-when-locked=true { spawn "playerctl" "next"; }
-    XF86AudioPrev  allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86AudioPlay  allow-when-locked=true { spawn "noctalia" "msg" "media" "toggle"; }
+    XF86AudioPause allow-when-locked=true { spawn "noctalia" "msg" "media" "pause"; }
+    XF86AudioNext  allow-when-locked=true { spawn "noctalia" "msg" "media" "next"; }
+    XF86AudioPrev  allow-when-locked=true { spawn "noctalia" "msg" "media" "previous"; }
 
     // Backlight (matches sway).
-    XF86MonBrightnessUp   { spawn "brightnessctl" "set" "5%+"; }
-    XF86MonBrightnessDown { spawn "brightnessctl" "set" "5%-"; }
+    XF86MonBrightnessUp   { spawn "noctalia" "msg" "brightness-up"; }
+    XF86MonBrightnessDown { spawn "noctalia" "msg" "brightness-down"; }
 
     Alt+Q         { close-window; }
     Alt+Backspace { close-window; }

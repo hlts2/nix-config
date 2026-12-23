@@ -1,5 +1,10 @@
 # A temporary VM for testing purposes
-{ modulesPath, username, ... }:
+{
+  modulesPath,
+  pkgs,
+  username,
+  ...
+}:
 {
   imports = [
     (modulesPath + "/virtualisation/qemu-vm.nix")
@@ -12,13 +17,32 @@
   virtualisation = {
     cores = 4;
     memorySize = 8192; # MiB
+
+    # 3D acceleration.
+    qemu.options = [
+      "-device virtio-vga-gl"
+      "-display gtk,gl=on"
+    ];
+
+    # Outside NixOS, QEMU does not find the GPU driver by itself.
+    qemu.package = pkgs.symlinkJoin {
+      name = "qemu-with-mesa";
+      paths = [ pkgs.qemu_kvm ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/qemu-system-x86_64 \
+          --set LIBGL_DRIVERS_PATH ${pkgs.mesa}/lib/dri \
+          --set GBM_BACKENDS_PATH ${pkgs.mesa}/lib/gbm \
+          --set __EGL_VENDOR_LIBRARY_FILENAMES ${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json
+      '';
+    };
   };
 
   local = {
     desktop.enable = true;
   };
 
-  users.users.${username}.initialPassword = "dev"; # Throwaway VM, not a real password.
+  users.users.${username}.initialPassword = "test"; # Throwaway VM, not a real password.
 
   system.stateVersion = "25.11";
 }

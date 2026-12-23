@@ -4,7 +4,7 @@
 {
   imports = [
     ./audio.nix
-    ./gnome.nix
+    ./niri.nix
     ./printing.nix
   ];
 

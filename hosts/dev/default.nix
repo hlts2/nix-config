@@ -42,6 +42,8 @@
     desktop.enable = true;
   };
 
+  programs.zsh.enable = true;
+
   users.users.${username} = {
     shell = pkgs.zsh;
     initialPassword = "test"; # Throwaway VM, not a real password.

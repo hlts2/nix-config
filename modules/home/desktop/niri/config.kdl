@@ -128,7 +128,7 @@ binds {
     Alt+F1     { spawn "noctalia" "msg" "session" "lock"; }
 
     // Notification history toggle (matches sway).
-    Alt+Shift+N { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
+    Alt+Shift+N { spawn "noctalia" "msg" "panel-toggle" "control-center" "notifications"; }
 
     // App shortcuts (matches sway).
     Alt+E { spawn "nautilus"; }

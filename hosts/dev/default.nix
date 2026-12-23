@@ -42,7 +42,10 @@
     desktop.enable = true;
   };
 
-  users.users.${username}.initialPassword = "test"; # Throwaway VM, not a real password.
+  users.users.${username} = {
+    shell = pkgs.zsh;
+    initialPassword = "test"; # Throwaway VM, not a real password.
+  };
 
   system.stateVersion = "25.11";
 }

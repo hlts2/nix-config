@@ -353,11 +353,6 @@ binds {
 
 spawn-at-startup "sh" "-c" "fcitx5 -rd"
 spawn-at-startup "sh" "-c" "xremap $HOME/.config/xremap/config.yaml"
-spawn-at-startup "sh" "-c" "xwayland-satellite"
-
-spawn-at-startup "sh" "-c" "/usr/lib/xdg-desktop-portal"
-spawn-at-startup "sh" "-c" "/usr/lib/xdg-desktop-portal-gnome"
-spawn-at-startup "sh" "-c" "/usr/lib/xdg-desktop-portal-gtk"
 
 animations {
 	slowdown 1.0

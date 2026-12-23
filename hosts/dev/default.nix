@@ -52,6 +52,7 @@
   home-manager.users.${username} = {
     local = {
       kubernetes.enable = true;
+      languages.enable = true;
     };
   };
 

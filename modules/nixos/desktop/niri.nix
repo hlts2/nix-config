@@ -23,6 +23,7 @@
     environment.systemPackages = with pkgs; [
       fuzzel
       nautilus
+      wl-clipboard
       xwayland-satellite
     ];
   };

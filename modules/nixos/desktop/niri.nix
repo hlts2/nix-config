@@ -18,7 +18,10 @@
       recommendedServices.enable = true;
     };
 
-    services.displayManager.noctalia-greeter.enable = true;
+    services.displayManager.noctalia-greeter = {
+      enable = true;
+      settings.appearance.wallpaper.path = "${../../home/desktop/wallpapers/images/routine.jpg}";
+    };
     services.gvfs.enable = true;
 
     environment.systemPackages = with pkgs; [

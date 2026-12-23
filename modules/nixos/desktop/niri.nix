@@ -19,7 +19,7 @@
     };
 
     services.displayManager.noctalia-greeter.enable = true;
-    services.gvfs = true;
+    services.gvfs.enable = true;
 
     environment.systemPackages = with pkgs; [
       fuzzel

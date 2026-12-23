@@ -29,8 +29,14 @@ start = ["launcher", "wallpaper", "workspaces"]
 center = ["active_window"]
 end    = ["media", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "battery", "control-center", "clock","session"]
 
+[widget.launcher]
+icon_color = "primary"
+
 [widget.clock]
 format = "{:%m/%d (%a) %H:%M}"
+
+[widget.session]
+icon_color = "error"
 
 [shell]
 setup_wizard_enabled = false

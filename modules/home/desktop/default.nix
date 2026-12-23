@@ -1,8 +1,8 @@
 {
   imports = [
     ./ghostty.nix
-    ./niri/default.nix
-    ./noctalia/default.nix
-    ./wallpapers/default.nix
+    ./niri
+    ./noctalia
+    ./wallpapers
   ];
 }

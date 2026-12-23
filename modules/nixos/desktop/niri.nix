@@ -20,7 +20,7 @@
 
     services.displayManager.noctalia-greeter = {
       enable = true;
-      settings.appearance.wallpaper.path = "${../../home/desktop/wallpapers/images/routine.jpg}";
+      # settings.appearance.wallpaper.path = "${../../home/desktop/wallpapers/images/routine.jpg}";
     };
     services.gvfs.enable = true;
 

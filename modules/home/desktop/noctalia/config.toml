@@ -1,3 +1,8 @@
+[theme]
+builtin = "Ayu"
+source = "builtin"
+wallpaper_scheme = "m3-monochrome"
+
 [wallpaper]
 directory = "~/Pictures/Wallpapers"
 

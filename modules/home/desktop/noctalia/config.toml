@@ -1,10 +1,44 @@
+[bar]
+order = ["default"]
+
+[bar.default]
+position = "top"
+enabled = true
+
+# Floating position
+margin_edge = 10
+margin_ends = "8%"
+
+
+# Size
+thickness = 42
+padding = 16
+widget_spacing = 8
+
+# Appearance
+radius = 18
+concave_edge_corners = false
+background_opacity = 0.85
+compositor_blur = true
+shadow = true
+border = "outline_variant"
+border_width = 0.5
+
+# Widget layout
+start = ["launcher", "wallpaper", "workspaces"]
+center = ["active_window"]
+end    = ["media", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "battery", "control-center", "clock","session"]
+
+[widget.clock]
+format = "{:%m/%d (%a) %H:%M}"
+
 [shell]
 setup_wizard_enabled = false
 
 [theme]
 builtin = "Ayu"
-source = "builtin"
-wallpaper_scheme = "m3-monochrome"
+source = "community"
+community_palette = "Catppuccin Macchiato Pink"
 
 [wallpaper]
 directory = "~/Pictures/Wallpapers"

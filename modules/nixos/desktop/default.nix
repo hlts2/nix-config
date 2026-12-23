@@ -4,9 +4,10 @@
 {
   imports = [
     ./audio.nix
+    ./fonts.nix
+    ./input-method.nix
     ./niri.nix
     ./printing.nix
-    ./input-method.nix
   ];
 
   options.local.desktop.enable = lib.mkEnableOption "the graphical desktop";
